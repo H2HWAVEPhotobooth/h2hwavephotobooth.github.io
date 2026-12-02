@@ -363,9 +363,45 @@
         </div>
       </div>
 
-      <!-- Studio Settings: Layout & Real-Time Filters (2 Side-by-Side Ice Sky Blue Cards) -->
+      <!-- Studio Settings: Real-Time Filters & Layout (2 Side-by-Side Ice Sky Blue Cards) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         
+        <!-- Real-Time Filters -->
+        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
+              <i class="ph-bold ph-magic-wand text-[#065093] text-sm"></i> Filter Studio
+            </h3>
+            <span id="activeFilterLabel" class="text-[11px] font-mono font-bold text-[#065093]">Direct Flash</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2" id="filterGrid">
+            <button onclick="setFilter('direct-flash')" data-filter="direct-flash" class="filter-btn px-3 py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm">
+              <div class="text-xs font-bold text-white">Direct Flash</div>
+              <div class="text-[10px] text-[#CBEFF8]">Kontras Studio Korea</div>
+            </button>
+            <button onclick="setFilter('cool-cobalt')" data-filter="cool-cobalt" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Cool Cobalt</div>
+              <div class="text-[10px] text-[#163059]/75">Biru Dingin Modern</div>
+            </button>
+            <button onclick="setFilter('normal')" data-filter="normal" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Normal</div>
+              <div class="text-[10px] text-[#163059]/75">Natural Tanpa Efek</div>
+            </button>
+            <button onclick="setFilter('soft-pastel')" data-filter="soft-pastel" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Soft Pastel</div>
+              <div class="text-[10px] text-[#163059]/75">Cerah &amp; Lembut</div>
+            </button>
+            <button onclick="setFilter('bw-noir')" data-filter="bw-noir" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">B&amp;W Noir</div>
+              <div class="text-[10px] text-[#163059]/75">Monokrom Tajam</div>
+            </button>
+            <button onclick="setFilter('warm-vintage')" data-filter="warm-vintage" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Warm Vintage</div>
+              <div class="text-[10px] text-[#163059]/75">Nuansa Film Hangat</div>
+            </button>
+          </div>
+        </div>
+
         <!-- Layout Selector -->
         <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
           <div class="flex items-center justify-between mb-3">
@@ -424,42 +460,6 @@
                 <div class="text-xs font-bold text-[#163059]">Single 1×1</div>
                 <div class="text-[10px] text-[#163059]/75">Portrait Besar</div>
               </div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Real-Time Filters -->
-        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
-              <i class="ph-bold ph-magic-wand text-[#065093] text-sm"></i> Filter Studio
-            </h3>
-            <span id="activeFilterLabel" class="text-[11px] font-mono font-bold text-[#065093]">Direct Flash</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2" id="filterGrid">
-            <button onclick="setFilter('direct-flash')" data-filter="direct-flash" class="filter-btn px-3 py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm">
-              <div class="text-xs font-bold text-white">Direct Flash</div>
-              <div class="text-[10px] text-[#CBEFF8]">Kontras Studio Korea</div>
-            </button>
-            <button onclick="setFilter('cool-cobalt')" data-filter="cool-cobalt" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Cool Cobalt</div>
-              <div class="text-[10px] text-[#163059]/75">Biru Dingin Modern</div>
-            </button>
-            <button onclick="setFilter('normal')" data-filter="normal" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Normal</div>
-              <div class="text-[10px] text-[#163059]/75">Natural Tanpa Efek</div>
-            </button>
-            <button onclick="setFilter('soft-pastel')" data-filter="soft-pastel" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Soft Pastel</div>
-              <div class="text-[10px] text-[#163059]/75">Cerah &amp; Lembut</div>
-            </button>
-            <button onclick="setFilter('bw-noir')" data-filter="bw-noir" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">B&amp;W Noir</div>
-              <div class="text-[10px] text-[#163059]/75">Monokrom Tajam</div>
-            </button>
-            <button onclick="setFilter('warm-vintage')" data-filter="warm-vintage" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Warm Vintage</div>
-              <div class="text-[10px] text-[#163059]/75">Nuansa Film Hangat</div>
             </button>
           </div>
         </div>
