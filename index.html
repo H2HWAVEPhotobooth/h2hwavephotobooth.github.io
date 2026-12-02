@@ -119,6 +119,17 @@
       background-image: radial-gradient(rgba(166, 223, 239, 0.16) 1px, transparent 1px);
       background-size: 24px 24px;
     }
+    /* Latar Belakang Khusus Mobile (Layar HP <= 768px) */
+    @media (max-width: 768px) {
+      .bg-custom-design {
+        background-color: #163059;
+        background-image: url('./bg-wave-mobile.jpg'); /* Nama file background mobile Anda */
+        background-size: cover;
+        background-position: center top;
+        background-repeat: no-repeat;
+        background-attachment: scroll; /* Wajib 'scroll' agar gambar tidak pecah/zoom berlebih di HP */
+      }
+    }
 
     /* Custom Background Desain Sendiri */
     .bg-custom-design {
