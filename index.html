@@ -119,30 +119,29 @@
       background-image: radial-gradient(rgba(166, 223, 239, 0.16) 1px, transparent 1px);
       background-size: 24px 24px;
     }
-    /* Latar Belakang Khusus Mobile (Layar HP <= 768px) */
-    @media (max-width: 768px) {
-      .bg-custom-design {
-        background-color: #163059;
-        background-image: url('./bg-wave-for-mobile.jpg'); /* Nama file background mobile Anda */
-        background-size: cover;
-        background-position: center top;
-        background-repeat: no-repeat;
-        background-attachment: scroll; /* Wajib 'scroll' agar gambar tidak pecah/zoom berlebih di HP */
-      }
+    /* 1. TAMPILAN DEFAULT: MOBILE & TABLET (< 1024px) */
+    .bg-responsive-wave {
+      background-color: #163059;               /* Warna cadangan saat gambar dimuat */
+      background-image: url('./bg-mobile.jpg'); /* Gambar khusus mobile */
+      background-size: cover;                  /* Menyesuaikan layar tanpa gepeng */
+      background-position: center top;         /* Fokus dari bagian atas layar HP */
+      background-repeat: no-repeat;
+      background-attachment: scroll;           /* Wajib 'scroll' agar tidak nge-zoom patah di HP */
     }
 
-    /* Custom Background Desain Sendiri */
-    .bg-custom-design {
-      background-color: #163059;        /* Warna cadangan saat gambar dimuat */
-      background-image: url('./bg-wave.jpg'); /* Ganti sesuai nama file gambar Anda */
-      background-size: cover;           /* Memenuhi seluruh layar secara proporsional */
-      background-position: center;      /* Posisi desain selalu di tengah */
-      background-repeat: no-repeat;     /* Gambar tidak diulang */
-      background-attachment: fixed;     /* Background tetap diam saat halaman di-scroll */
+    /* 2. TAMPILAN DESKTOP / LAPTOP (>= 1024px, saat layout berubah jadi 2 kolom) */
+    @media (min-width: 1024px) {
+      .bg-responsive-wave {
+        background-image: url('./bg-desktop.jpg'); /* Gambar khusus desktop */
+        background-size: cover;
+        background-position: center center;        /* Fokus tepat di tengah monitor */
+        background-attachment: fixed;              /* Background diam elegan saat di-scroll */
+      }
     }
   </style>
 </head>
-<body class="bg-custom-design text-[#163059] font-sans min-h-screen flex flex-col selection:bg-[#065093] selection:text-white">  <!-- Full-Screen White Flash Overlay (Direct Flash Effect) -->
+<body class="bg-responsive-wave text-[#163059] font-sans min-h-[100dvh] flex flex-col selection:bg-[#065093] selection:text-white">  
+  <!-- Full-Screen White Flash Overlay (Direct Flash Effect) -->
   <div id="screenFlash" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
 
   <!-- Hidden File Input for Manual Photo Upload -->
