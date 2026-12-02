@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WAVEPhotobooth — JUUN BDAY EDITION</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Fredoka (Fallback Cartoon Rounded), Plus Jakarta Sans, JetBrains Mono & Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            whocats: ['"Whocats"', '"Fredoka"', 'cursive', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+          colors: {
+            wave: {
+              navy: '#163059',     // Main Background & Header Pills
+              navyDark: '#0E2140', // Darker Navy Hover/Border
+              ocean: '#065093',    // Header Bar & Inner Viewfinder/Canvas Stage
+              oceanDark: '#043D73',
+              ice: '#A6DFEF',      // Main Panel Cards
+              iceLight: '#CBEFF8', // Inner Sub-surfaces on Ice Cards
+              iceBorder: '#6EC1DA'
+            },
+            cobalt: {
+              400: '#3B82F6',
+              500: '#065093',
+              600: '#065093',
+              700: '#043D73',
+              900: '#163059',
+            },
+            studio: {
+              bg: '#163059',
+              card: '#A6DFEF',
+              border: '#6EC1DA',
+              hover: '#8FD3E8'
+            }
+          },
+          animation: {
+            'flash': 'flashAnim 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'pop': 'popAnim 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+          },
+          keyframes: {
+            flashAnim: {
+              '0%': { opacity: '1' },
+              '100%': { opacity: '0' },
+            },
+            popAnim: {
+              '0%': { transform: 'scale(0.6)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Whocats Font (DaFont.com by Khurasan) - Web & Local Fallback */
+    @import url('https://db.onlinewebfonts.com/c/d2e1de1e24f902de84707280f3eb890b?family=Whocats');
+
+    @font-face {
+      font-family: 'Whocats';
+      src: local('Whocats'),
+           local('Whocats Regular'),
+           url('./Whocats.ttf') format('truetype'),
+           url('./Whocats.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #163059;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #065093;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A6DFEF;
+    }
+
+    /* CSS Filters matching Canvas Filters */
+    .filter-normal { filter: none; }
+    .filter-direct-flash { filter: contrast(1.22) brightness(1.12) saturate(1.1); }
+    .filter-cool-cobalt { filter: contrast(1.12) brightness(1.04) saturate(0.95) hue-rotate(8deg) sepia(0.08); }
+    .filter-soft-pastel { filter: contrast(0.92) brightness(1.1) saturate(1.15); }
+    .filter-bw-noir { filter: grayscale(1) contrast(1.42) brightness(1.03); }
+    .filter-warm-vintage { filter: sepia(0.28) contrast(1.06) brightness(1.04) saturate(1.15); }
+
+    /* Mirror Utility */
+    .mirror-x {
+      transform: scaleX(-1);
+    }
+
+    /* Subtle Studio Grid Background on Ocean Blue Stage */
+    .bg-studio-grid {
+      background-image: radial-gradient(rgba(166, 223, 239, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-[#163059] text-[#163059] font-sans min-h-screen flex flex-col selection:bg-[#065093] selection:text-white">
+
+  <!-- Full-Screen White Flash Overlay (Direct Flash Effect) -->
+  <div id="screenFlash" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+  <!-- Hidden File Input for Manual Photo Upload -->
+  <input type="file" id="photoUploadInput" accept="image/*" multiple class="hidden" />
+  <!-- Hidden File Input for Custom Canva Frame Overlay (Transparent PNG/SVG) -->
+  <input type="file" id="frameUploadInput" accept="image/png,image/webp,image/svg+xml" class="hidden" />
+
+  <!-- Top Navbar (Ocean Blue #065093 with Deep Navy #163059 Circle & Pills) -->
+  <header class="border-b border-[#043D73] bg-[#065093] sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 min-h-[4.25rem] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Left Circle Logo (Otomatis mencari logo-wave.png / .jpg / logo.png di folder yang sama) -->
+        <div class="w-10 h-10 rounded-full bg-[#163059] flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1.5">
+          <img src="logo-wave.png" alt="Logo WAVEPhotobooth" class="w-full h-full object-contain" onerror="handleLogoFallback(this)" />
+          <svg class="hidden w-6 h-6 text-[#A6DFEF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M6.5 13.5c1.8-2 3.5-2 5.5 0s3.7 2 5.5 0"></path>
+            <path d="M7.5 10c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-whocats tracking-wide text-xl sm:text-2xl text-white drop-shadow-sm">WAVEPhotobooth</h1>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#163059] text-[#A6DFEF]">JUUN BDAY EDITION</span>
+          </div>
+          <p class="text-[11px] text-[#CBEFF8] font-medium">Self-Photo Studio &amp; Instant Strip Generator by H2H WAVE ID x marmoyuu</p>
+        </div>
+      </div>
+
+      <!-- Right 3 Pill Buttons in Deep Navy #163059 -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Sound Toggle -->
+        <button id="toggleSoundBtn" onclick="toggleSound()" title="Suara Shutter & Timer" class="px-3.5 py-2 rounded-full bg-[#163059] hover:bg-[#0E2140] text-[#A6DFEF] transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+          <i id="soundIcon" class="ph-fill ph-speaker-high text-base text-[#A6DFEF]"></i>
+          <span id="soundLabel" class="hidden md:inline">Suara Aktif</span>
+        </button>
+
+        <!-- Sample Photos Quick Fill -->
+        <button onclick="useSamplePhotos()" class="px-3.5 py-2 rounded-full bg-[#163059] hover:bg-[#0E2140] text-[#A6DFEF] transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+          <i class="ph-bold ph-sparkle text-[#A6DFEF]"></i>
+          <span>Gunakan Foto Sampel</span>
+        </button>
+
+        <!-- Upload Photo Button -->
+        <button onclick="triggerUpload()" class="px-3.5 py-2 rounded-full bg-[#163059] hover:bg-[#0E2140] text-white transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+          <i class="ph-bold ph-upload-simple text-[#A6DFEF]"></i>
+          <span>Upload Foto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Fallback Image Save Modal (Muncul otomatis jika browser/preview iframe memblokir unduhan langsung) -->
+  <div id="fallbackDownloadModal" class="hidden fixed inset-0 z-50 bg-[#163059]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#A6DFEF] border-2 border-[#065093] rounded-3xl max-w-md w-full p-5 text-[#163059] shadow-2xl flex flex-col items-center">
+      <div class="w-full flex items-center justify-between mb-3">
+        <h4 id="fallbackModalTitle" class="text-sm font-extrabold">Simpan File PNG</h4>
+        <button onclick="closeFallbackModal()" class="w-8 h-8 rounded-full bg-[#163059] text-white flex items-center justify-center hover:bg-[#0E2140]">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+      <p class="text-xs text-[#163059] mb-3 text-center leading-relaxed">
+        Browser atau mode pratinjau memblokir unduhan otomatis. Klik kanan pada gambar di bawah (atau tekan tahan di HP) lalu pilih <strong>Simpan Gambar (Save Image As)</strong>.
+      </p>
+      <div class="w-full bg-[#065093] rounded-2xl p-3 flex items-center justify-center max-h-[340px] overflow-auto">
+        <img id="fallbackModalImg" src="" alt="Preview Unduhan" class="max-h-[300px] w-auto h-auto rounded shadow-lg" />
+      </div>
+      <a id="fallbackModalLink" href="#" download="template.png" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-xs font-extrabold text-center transition">
+        Coba Unduh Langsung Lagi
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Workspace: 2-Column Responsive Layout -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    
+    <!-- LEFT COLUMN: Camera Viewfinder & Capture Controls (7 cols on lg) -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      
+      <!-- Camera Stage Card (Ice Sky Blue #A6DFEF) -->
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-2xl relative overflow-hidden text-[#163059]">
+        
+        <!-- Top Camera Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="liveBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#163059] text-[#A6DFEF]">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="liveStatusText">KAMERA NONAKTIF</span>
+            </span>
+            <span id="slotIndicatorBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#065093] text-white">
+              Slot: 0 / 4 Terisi
+            </span>
+          </div>
+
+          <!-- Camera Hardware Controls -->
+          <div class="flex items-center gap-2">
+            <!-- Camera Selector (shown when multiple cameras exist) -->
+            <select id="cameraSelect" onchange="switchCamera(this.value)" class="hidden bg-[#CBEFF8] border border-[#6EC1DA] text-xs font-semibold text-[#163059] rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#065093] max-w-[150px] truncate">
+            </select>
+
+            <!-- Mirror Toggle -->
+            <button id="mirrorBtn" onclick="toggleMirror()" title="Cerminkan Kamera (Mirror)" class="px-3 py-2 rounded-xl bg-[#065093] text-white hover:bg-[#043D73] transition flex items-center gap-1.5 text-xs font-bold shadow-sm">
+              <i class="ph-bold ph-flip-horizontal text-sm"></i>
+              <span id="mirrorBtnText" class="hidden sm:inline">Mirror: ON</span>
+            </button>
+
+            <!-- Start / Stop Camera -->
+            <button id="toggleCamBtn" onclick="toggleCamera()" class="px-3.5 py-2 rounded-xl bg-[#163059] hover:bg-[#0E2140] text-white transition flex items-center gap-1.5 text-xs font-bold shadow-md">
+              <i id="camBtnIcon" class="ph-bold ph-video-camera text-sm text-[#A6DFEF]"></i>
+              <span id="camBtnText">Aktifkan Kamera</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Viewfinder Container (Ocean Blue #065093 matching reference) -->
+        <div id="viewfinderWrapper" class="relative w-full aspect-[4/3] bg-[#065093] bg-studio-grid rounded-2xl overflow-hidden border-2 border-[#043D73] flex items-center justify-center group shadow-inner">
+          
+          <!-- Live Video Feed -->
+          <video id="videoElement" autoplay playsinline muted class="w-full h-full object-cover mirror-x filter-direct-flash hidden"></video>
+
+          <!-- Cool Cobalt Subtle Tint Overlay in Live View -->
+          <div id="liveTintOverlay" class="absolute inset-0 pointer-events-none mix-blend-overlay opacity-0 transition-opacity duration-300 bg-[#0047AB]"></div>
+
+          <!-- Viewfinder Framing Guides (Rule of Thirds + Studio Corners) -->
+          <div id="framingGuides" class="absolute inset-0 pointer-events-none hidden">
+            <div class="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-white/70 rounded-tl-md"></div>
+            <div class="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-white/70 rounded-tr-md"></div>
+            <div class="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-white/70 rounded-bl-md"></div>
+            <div class="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-white/70 rounded-br-md"></div>
+            <div class="absolute inset-x-0 top-1/2 border-t border-white/15"></div>
+            <div class="absolute inset-y-0 left-1/2 border-l border-white/15"></div>
+          </div>
+
+          <!-- Retake Specific Slot Banner -->
+          <div id="retakeBanner" class="hidden absolute top-3 inset-x-3 z-20 bg-amber-400 text-[#163059] px-4 py-2 rounded-xl flex items-center justify-between shadow-lg">
+            <div class="flex items-center gap-2 text-xs font-extrabold">
+              <i class="ph-bold ph-arrows-clockwise text-base"></i>
+              <span id="retakeBannerText">Mode Foto Ulang: Mengambil ulang Foto #1</span>
+            </div>
+            <button onclick="cancelRetake()" class="text-xs font-extrabold underline hover:opacity-75">Batal</button>
+          </div>
+
+          <!-- Countdown Overlay -->
+          <div id="countdownOverlay" class="hidden absolute inset-0 bg-[#163059]/60 backdrop-blur-[2px] z-30 flex flex-col items-center justify-center">
+            <span id="countdownNumber" class="font-mono font-extrabold text-8xl sm:text-9xl text-white drop-shadow-[0_0_30px_rgba(166,223,239,0.95)]">3</span>
+            <span id="countdownSubtext" class="mt-2 px-3.5 py-1 rounded-full bg-[#163059] text-[#A6DFEF] text-xs font-mono font-bold tracking-wider uppercase">Bersiap Pose!</span>
+          </div>
+
+          <!-- Empty / Fallback State when Camera is Off -->
+          <div id="cameraPlaceholder" class="p-6 text-center max-w-md flex flex-col items-center text-white">
+            <div class="w-16 h-16 rounded-2xl bg-[#163059] border border-[#A6DFEF]/30 flex items-center justify-center mb-4 text-[#A6DFEF] shadow-lg">
+              <i class="ph-duotone ph-camera text-3xl"></i>
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white mb-1.5">Siap Memulai Sesi Photo Booth?</h2>
+            <p id="cameraErrorMsg" class="text-xs sm:text-sm text-[#CBEFF8] mb-5 leading-relaxed">
+              Aktifkan kamera Anda untuk mulai berpose, atau unggah foto dari galeri / gunakan foto sampel untuk mencoba studio ini.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button onclick="startCamera()" class="px-4 py-2.5 rounded-xl bg-[#163059] hover:bg-[#0E2140] text-white text-xs sm:text-sm font-bold shadow-lg transition flex items-center gap-2">
+                <i class="ph-bold ph-camera text-[#A6DFEF]"></i>
+                <span>Nyalakan Kamera</span>
+              </button>
+              <button onclick="triggerUpload()" class="px-4 py-2.5 rounded-xl bg-[#A6DFEF] hover:bg-[#CBEFF8] text-[#163059] text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow">
+                <i class="ph-bold ph-image"></i>
+                <span>Pilih dari Galeri</span>
+              </button>
+              <button onclick="useSamplePhotos()" class="px-4 py-2.5 rounded-xl bg-[#A6DFEF] hover:bg-[#CBEFF8] text-[#163059] text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow">
+                <i class="ph-bold ph-sparkle"></i>
+                <span>Foto Sampel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Capture Action Bar -->
+        <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          
+          <!-- Timer Selector -->
+          <div class="flex items-center gap-1.5 bg-[#CBEFF8] p-1.5 rounded-2xl border border-[#6EC1DA]">
+            <span class="text-[11px] font-bold text-[#163059] px-2 flex items-center gap-1">
+              <i class="ph-bold ph-timer text-[#065093]"></i> Timer:
+            </span>
+            <button onclick="setTimer(0)" data-timer="0" class="timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059]">
+              Instan
+            </button>
+            <button onclick="setTimer(3)" data-timer="3" class="timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition bg-[#065093] text-white shadow">
+              3 Dtk
+            </button>
+            <button onclick="setTimer(5)" data-timer="5" class="timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059]">
+              5 Dtk
+            </button>
+          </div>
+
+          <!-- Shutter & Session Buttons -->
+          <div class="flex items-center gap-2.5">
+            <button id="resetSessionBtn" onclick="resetAllPhotos()" class="px-3.5 py-3 rounded-2xl bg-[#CBEFF8] hover:bg-red-100 border border-[#6EC1DA] hover:border-red-400 text-[#163059] hover:text-red-700 transition text-xs font-bold flex items-center gap-1.5" title="Hapus semua foto & ulangi">
+              <i class="ph-bold ph-trash text-sm"></i>
+              <span>Ulangi Semua</span>
+            </button>
+
+            <button id="shutterBtn" onclick="handleShutterClick()" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl bg-[#065093] hover:bg-[#043D73] active:scale-[0.98] text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-[#A6DFEF] ring-4 ring-[#A6DFEF]/30"></span>
+              <span id="shutterBtnLabel">Mulai Foto Sesi (4 Pose)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Studio Settings: Layout & Real-Time Filters (2 Side-by-Side Ice Sky Blue Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        
+        <!-- Layout Selector -->
+        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
+              <i class="ph-bold ph-layout text-[#065093] text-sm"></i> Tata Letak Strip
+            </h3>
+            <span id="layoutCountTag" class="text-[11px] font-mono font-bold text-[#065093]">4 Foto</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5" id="layoutGrid">
+            <button onclick="setLayout('1x4')" data-layout="1x4" class="layout-btn p-3 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition flex items-center gap-3 shadow-sm">
+              <div class="w-5 h-9 rounded border border-[#A6DFEF] flex flex-col gap-0.5 p-0.5 shrink-0">
+                <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
+                <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
+                <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
+                <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Strip 1×4</div>
+                <div class="text-[10px] text-[#CBEFF8]">Klasik 4 Pose</div>
+              </div>
+            </button>
+
+            <button onclick="setLayout('2x2')" data-layout="2x2" class="layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3">
+              <div class="w-7 h-9 rounded border border-[#163059] grid grid-cols-2 gap-0.5 p-0.5 shrink-0">
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-[#163059]">Grid 2×2</div>
+                <div class="text-[10px] text-[#163059]/75">Wide 4 Pose</div>
+              </div>
+            </button>
+
+            <button onclick="setLayout('2x3')" data-layout="2x3" class="layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3">
+              <div class="w-7 h-9 rounded border border-[#163059] grid grid-cols-2 gap-0.5 p-0.5 shrink-0">
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+                <div class="bg-[#163059]/70 rounded-[1px]"></div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-[#163059]">Grid 2×3</div>
+                <div class="text-[10px] text-[#163059]/75">Maksimal 6 Pose</div>
+              </div>
+            </button>
+
+            <button onclick="setLayout('1x1')" data-layout="1x1" class="layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3">
+              <div class="w-7 h-9 rounded border border-[#163059] p-0.5 flex shrink-0">
+                <div class="flex-1 bg-[#163059]/70 rounded-[1px]"></div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-[#163059]">Single 1×1</div>
+                <div class="text-[10px] text-[#163059]/75">Portrait Besar</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Real-Time Filters -->
+        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
+              <i class="ph-bold ph-magic-wand text-[#065093] text-sm"></i> Filter Studio
+            </h3>
+            <span id="activeFilterLabel" class="text-[11px] font-mono font-bold text-[#065093]">Direct Flash</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2" id="filterGrid">
+            <button onclick="setFilter('direct-flash')" data-filter="direct-flash" class="filter-btn px-3 py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm">
+              <div class="text-xs font-bold text-white">Direct Flash</div>
+              <div class="text-[10px] text-[#CBEFF8]">Kontras Studio Korea</div>
+            </button>
+            <button onclick="setFilter('cool-cobalt')" data-filter="cool-cobalt" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Cool Cobalt</div>
+              <div class="text-[10px] text-[#163059]/75">Biru Dingin Modern</div>
+            </button>
+            <button onclick="setFilter('normal')" data-filter="normal" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Normal</div>
+              <div class="text-[10px] text-[#163059]/75">Natural Tanpa Efek</div>
+            </button>
+            <button onclick="setFilter('soft-pastel')" data-filter="soft-pastel" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Soft Pastel</div>
+              <div class="text-[10px] text-[#163059]/75">Cerah &amp; Lembut</div>
+            </button>
+            <button onclick="setFilter('bw-noir')" data-filter="bw-noir" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">B&amp;W Noir</div>
+              <div class="text-[10px] text-[#163059]/75">Monokrom Tajam</div>
+            </button>
+            <button onclick="setFilter('warm-vintage')" data-filter="warm-vintage" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
+              <div class="text-xs font-bold text-[#163059]">Warm Vintage</div>
+              <div class="text-[10px] text-[#163059]/75">Nuansa Film Hangat</div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Captured Slots Strip Manager (Bottom Wide Ice Sky Blue Card) -->
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
+            <i class="ph-bold ph-film-strip text-[#065093] text-sm"></i> Manajemen Slot Foto (Klik Slot untuk Foto Ulang)
+          </h3>
+          <span class="text-[11px] font-semibold text-[#065093]">Retake per pose</span>
+        </div>
+        <div id="slotThumbnails" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Frame Customization & Live High-Res Strip Preview (5 cols on lg) -->
+    <aside class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-22">
+      
+      <!-- Frame Customization Card (Top Right Ice Sky Blue Card) -->
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-xl text-[#163059]">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
+            <i class="ph-bold ph-palette text-[#065093] text-sm"></i> Kustomisasi Frame &amp; Stiker
+          </h3>
+          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#065093] text-white">JUUN BDAY</span>
+        </div>
+
+        <!-- Frame Template Selector (Default Solid + Upload Canva) -->
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-bold text-[#163059]">Template Frame Strip</label>
+            <div class="flex items-center gap-2.5">
+              <button id="downloadUploadedTemplateBtn" onclick="downloadUploadedTemplate()" class="hidden text-[11px] font-bold text-[#065093] hover:underline flex items-center gap-1" title="Unduh file template yang terpasang">
+                <i class="ph-bold ph-download-simple"></i> Unduh File
+              </button>
+              <button id="clearCanvaFrameBtn" onclick="clearCustomFrame()" class="hidden text-[11px] font-bold text-red-700 hover:underline flex items-center gap-1">
+                <i class="ph-bold ph-x-circle"></i> Hapus
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="setFrameTemplate('solid')" data-template="solid" class="template-btn p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-[#A6DFEF]/20 flex items-center justify-center shrink-0 text-white">
+                <i class="ph-bold ph-frame-corners text-base"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white leading-tight">Frame Standar</div>
+                <div class="text-[10px] text-[#CBEFF8] truncate">Warna &amp; Stiker Bawaan</div>
+              </div>
+            </button>
+
+            <button onclick="triggerFrameUpload()" data-template="custom-png" class="template-btn p-2.5 rounded-2xl border border-dashed border-[#065093] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-[#065093]/15 flex items-center justify-center shrink-0 text-[#065093]">
+                <i class="ph-bold ph-upload-simple text-base"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#163059] leading-tight">Upload Canva</div>
+                <div id="customFrameStatus" class="text-[10px] text-[#065093] font-semibold truncate">File PNG Transparan</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Download Standard PNG & Provided Templates Box -->
+          <div class="mt-2.5 p-2.5 rounded-2xl bg-[#CBEFF8] border border-[#6EC1DA] flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold text-[#163059] flex items-center gap-1">
+                  <i class="ph-bold ph-image text-[#065093] text-sm"></i>
+                  <span>Unduh Template PNG</span>
+                </div>
+                <div id="activeTemplateDimLabel" class="text-[10px] font-mono font-semibold text-[#065093] truncate">
+                  Strip 1×4 • 688×2060 px (.PNG)
+                </div>
+              </div>
+              <button onclick="downloadCanvaTemplate()" class="px-3 py-1.5 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-[11px] font-bold transition shadow-sm flex items-center gap-1.5 shrink-0">
+                <i class="ph-bold ph-download-simple text-xs"></i>
+                <span>Unduh PNG</span>
+              </button>
+            </div>
+
+            <!-- Quick Download Buttons for All 4 Layout Sizes -->
+            <div class="pt-1.5 border-t border-[#6EC1DA]/60 flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[10px] font-bold text-[#163059]/80">Semua Ukuran:</span>
+              <div class="flex items-center gap-1">
+                <button onclick="downloadCanvaTemplate('1x4')" title="Unduh Template PNG Strip 1×4 (688×2060 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">1×4</button>
+                <button onclick="downloadCanvaTemplate('2x2')" title="Unduh Template PNG Grid 2×2 (1312×1112 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">2×2</button>
+                <button onclick="downloadCanvaTemplate('2x3')" title="Unduh Template PNG Grid 2×3 (1312×1586 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">2×3</button>
+                <button onclick="downloadCanvaTemplate('1x1')" title="Unduh Template PNG Single 1×1 (928×818 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">1×1</button>
+              </div>
+            </div>
+
+            <!-- Optional Hosted/Provided Templates List (Populated if PROVIDED_TEMPLATES has entries) -->
+            <div id="providedTemplatesSection" class="hidden pt-1.5 border-t border-[#6EC1DA]/60 flex flex-col gap-1.5">
+              <span class="text-[10px] font-bold text-[#163059]/80">Template Tersedia dari Studio:</span>
+              <div id="providedTemplatesList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frame Colors -->
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-[#163059] mb-2">Warna Dasar Frame</label>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="setFrameColor('#065093')" data-color="#065093" title="Ocean Blue (Unggulan)" class="color-swatch w-8 h-8 rounded-full bg-[#065093] ring-2 ring-offset-2 ring-offset-[#A6DFEF] ring-[#163059] transition transform scale-105"></button>
+            <button onclick="setFrameColor('#163059')" data-color="#163059" title="Deep Navy" class="color-swatch w-8 h-8 rounded-full bg-[#163059] border border-[#0E2140] transition hover:scale-105"></button>
+            <button onclick="setFrameColor('#FFFFFF')" data-color="#FFFFFF" title="Putih Klasik" class="color-swatch w-8 h-8 rounded-full bg-white border border-slate-300 transition hover:scale-105"></button>
+            <button onclick="setFrameColor('#111318')" data-color="#111318" title="Hitam Studio" class="color-swatch w-8 h-8 rounded-full bg-[#111318] border border-slate-700 transition hover:scale-105"></button>
+            <button onclick="setFrameColor('#FADADD')" data-color="#FADADD" title="Soft Pink" class="color-swatch w-8 h-8 rounded-full bg-[#FADADD] border border-pink-300 transition hover:scale-105"></button>
+            
+            <!-- Custom Color Picker -->
+            <label title="Pilih Warna Bebas" class="relative w-8 h-8 rounded-full overflow-hidden border-2 border-dashed border-[#065093] hover:border-[#163059] cursor-pointer flex items-center justify-center bg-[#CBEFF8]">
+              <i class="ph-bold ph-eyedropper text-xs text-[#163059]"></i>
+              <input type="color" id="customColorPicker" value="#065093" onchange="setFrameColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Custom Footer Text & Auto Date Toggle -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+          <div class="sm:col-span-8">
+            <label for="footerTextInput" class="block text-xs font-bold text-[#163059] mb-1.5">
+              Teks Judul / Studio <span class="text-[#065093] font-semibold">(Dapat diubah Opsional)</span>
+            </label>
+            <input type="text" id="footerTextInput" maxlength="28" value="WAVE PHOTOBOOTH • JUUN BDAY" oninput="updateFooterText(this.value)" placeholder="Masukkan nama studio / acara..." class="w-full bg-[#CBEFF8] border border-[#6EC1DA] focus:border-[#065093] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#163059] placeholder-[#163059]/50 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-4 flex flex-col justify-end">
+            <button id="dateToggleBtn" onclick="toggleDate()" class="w-full py-2 px-3 rounded-xl bg-[#065093] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm">
+              <i class="ph-bold ph-calendar-blank"></i>
+              <span id="dateToggleText">Tanggal: ON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Minimalist Sticker / Corner Accent Selector -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+            <label class="block text-xs font-bold text-[#163059]">Dekorasi Stiker Minimalis</label>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#CBEFF8] text-[#065093] border border-[#6EC1DA]">Update Menyusul</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="setSticker('none')" data-sticker="none" class="sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition">
+              Polos
+            </button>
+            <button onclick="setSticker('sparkle')" data-sticker="sparkle" class="sticker-btn py-2 px-2 rounded-xl border-2 border-[#065093] bg-[#065093] text-xs font-bold text-white transition shadow-sm">
+              ✦ Sparkle
+            </button>
+            <button onclick="setSticker('ribbon')" data-sticker="ribbon" class="sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition">
+              🎀 Pita
+            </button>
+            <button onclick="setSticker('film')" data-sticker="film" class="sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition">
+              🎞️ Film
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Photo Strip Preview & Download Card (Bottom Right Ice Sky Blue Card with Ocean Blue Inner Box) -->
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col items-center text-[#163059]">
+        <div class="w-full flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#065093]"></span>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059]">Hasil Strip Real-Time</h3>
+          </div>
+          <span id="resolutionBadge" class="text-[10px] font-mono font-bold text-white bg-[#163059] px-2.5 py-0.5 rounded-full">HD PNG</span>
+        </div>
+
+        <!-- Canvas Preview Container (Ocean Blue #065093 matching reference) -->
+        <div class="w-full bg-[#065093] bg-studio-grid rounded-2xl p-4 sm:p-6 border-2 border-[#043D73] flex items-center justify-center overflow-hidden shadow-inner">
+          <canvas id="stripCanvas" class="max-h-[460px] w-auto h-auto rounded shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300"></canvas>
+        </div>
+
+        <!-- Download CTA -->
+        <button id="downloadBtn" onclick="downloadStrip()" class="mt-4 w-full py-3.5 px-5 rounded-2xl bg-[#163059] hover:bg-[#0E2140] active:scale-[0.99] text-white font-extrabold text-sm shadow-xl transition flex items-center justify-center gap-2">
+          <i class="ph-bold ph-download-simple text-lg text-[#A6DFEF]"></i>
+          <span>Unduh Foto (PNG)</span>
+        </button>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#065093]/50 py-4 px-6 text-center text-xs text-[#A6DFEF]">
+    WAVEPhotobooth — JUUN BDAY EDITION • by H2H WAVE ID x marmoyuu (100% Client-Side Privacy).
+  </footer>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    /**
+     * LAYOUT & FILTER CONFIGURATIONS
+     */
+    const LAYOUT_CONFIG = {
+      '1x4': { cols: 1, rows: 4, count: 4, label: 'Strip 1×4', width: 688, height: 2060, fileName: 'template-strip-1x4.png' },
+      '2x2': { cols: 2, rows: 2, count: 4, label: 'Grid 2×2', width: 1312, height: 1112, fileName: 'template-grid-2x2.png' },
+      '2x3': { cols: 2, rows: 3, count: 6, label: 'Grid 2×3', width: 1312, height: 1586, fileName: 'template-grid-2x3.png' },
+      '1x1': { cols: 1, rows: 1, count: 1, label: 'Single 1×1', width: 928, height: 818, fileName: 'template-single-1x1.png' }
+    };
+
+    const FILTER_CONFIG = {
+      'direct-flash': { label: 'Direct Flash', cssClass: 'filter-direct-flash', canvasFilter: 'contrast(1.22) brightness(1.12) saturate(1.1)' },
+      'cool-cobalt':  { label: 'Cool Cobalt',  cssClass: 'filter-cool-cobalt',  canvasFilter: 'contrast(1.12) brightness(1.04) saturate(0.95) hue-rotate(8deg) sepia(0.08)' },
+      'normal':       { label: 'Normal',       cssClass: 'filter-normal',       canvasFilter: 'none' },
+      'soft-pastel':  { label: 'Soft Pastel',  cssClass: 'filter-soft-pastel',  canvasFilter: 'contrast(0.92) brightness(1.1) saturate(1.15)' },
+      'bw-noir':      { label: 'B&W Noir',     cssClass: 'filter-bw-noir',      canvasFilter: 'grayscale(1) contrast(1.42) brightness(1.03)' },
+      'warm-vintage': { label: 'Warm Vintage', cssClass: 'filter-warm-vintage', canvasFilter: 'sepia(0.28) contrast(1.06) brightness(1.04) saturate(1.15)' }
+    };
+
+    /**
+     * OPTIONAL HOSTED TEMPLATES LIST
+     * Jika Anda menaruh file template PNG/SVG di folder yang sama dengan index.html saat hosting,
+     * tambahkan daftar filenya di array di bawah ini agar pengunjung bisa langsung mengunduh atau memakainya:
+     * Contoh: { title: 'Template JUUN (1×4)', file: 'template-juun-1x4.png', layout: '1x4' }
+     */
+    const PROVIDED_TEMPLATES = [
+       { title: 'Template JUUN BDAY (1×4)', file: 'templatejuun1x4.png', layout: '1x4' },
+       { title: 'Template JUUN BDAY (1×1)', file: 'templatejuun1x1.png', layout: '1x4' }
+    ];
+
+    /**
+     * APPLICATION STATE
+     */
+    const state = {
+      stream: null,
+      isMirrored: true,
+      soundEnabled: true,
+      timerSeconds: 3,
+      layout: '1x4',
+      filter: 'direct-flash',
+      photos: [null, null, null, null, null, null],
+      isCapturing: false,
+      retakeIndex: null,
+      frameTemplate: 'solid', // 'solid' | 'custom-png'
+      customFrameImg: null,
+      customFrameDataUrl: null,
+      customFrameName: '',
+      frameColor: '#065093', // Default Signature Ocean Blue
+      footerText: 'WAVE PHOTOBOOTH • JUUN BDAY',
+      showDate: true,
+      sticker: 'sparkle' // 'none' | 'sparkle' | 'ribbon' | 'film'
+    };
+
+    let audioCtx = null;
+
+    /**
+     * WEB AUDIO API SOUND EFFECTS (BEEP & SHUTTER)
+     */
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playBeep(freq = 880, duration = 0.11, volume = 0.14) {
+      if (!state.soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (err) {
+        // Ignore audio errors on restricted environments
+      }
+    }
+
+    function playShutterSound() {
+      if (!state.soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        // Crisp dual-click camera shutter synthesis
+        const now = audioCtx.currentTime;
+        const bufferSize = audioCtx.sampleRate * 0.08;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.015));
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+      } catch (err) {
+        // Ignore audio errors
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (state.soundEnabled) {
+        icon.className = 'ph-fill ph-speaker-high text-base text-[#A6DFEF]';
+        label.textContent = 'Suara Aktif';
+        playBeep(960, 0.08, 0.1);
+      } else {
+        icon.className = 'ph-fill ph-speaker-slash text-base text-slate-400';
+        label.textContent = 'Suara Mati';
+      }
+    }
+
+    /**
+     * TOAST NOTIFICATION SYSTEM
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'bg-[#065093] text-white border-[#A6DFEF]',
+        error:   'bg-red-600 text-white border-red-300',
+        warning: 'bg-amber-400 text-[#163059] border-amber-600',
+        info:    'bg-[#163059] text-[#A6DFEF] border-[#065093]'
+      };
+      const icons = {
+        success: 'ph-check-circle',
+        error:   'ph-warning-circle',
+        warning: 'ph-warning',
+        info:    'ph-info'
+      };
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2 animate-pop ${palette[type] || palette.info}`;
+      toast.innerHTML = `<i class="ph-bold ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    /**
+     * WEBCAM & HARDWARE CONTROLS
+     */
+    async function populateCameraDevices() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+        const select = document.getElementById('cameraSelect');
+        if (!select) return;
+
+        if (videoDevices.length > 1) {
+          const currentTrack = state.stream && state.stream.getVideoTracks()[0];
+          const currentId = currentTrack ? currentTrack.getSettings().deviceId : '';
+          select.innerHTML = '';
+          videoDevices.forEach((dev, idx) => {
+            const opt = document.createElement('option');
+            opt.value = dev.deviceId;
+            opt.textContent = dev.label || `Kamera ${idx + 1}`;
+            if (dev.deviceId === currentId) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.classList.remove('hidden');
+        } else {
+          select.classList.add('hidden');
+        }
+      } catch (err) {
+        // Ignore device enumeration errors
+      }
+    }
+
+    async function startCamera(deviceId = null) {
+      const video = document.getElementById('videoElement');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const guides = document.getElementById('framingGuides');
+      const errorMsg = document.getElementById('cameraErrorMsg');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const msg = 'Browser Anda tidak mendukung akses webcam secara langsung. Silakan gunakan tombol "Pilih dari Galeri" atau "Foto Sampel".';
+        errorMsg.textContent = msg;
+        showToast('Webcam tidak didukung di browser ini.', 'error');
+        return false;
+      }
+
+      try {
+        if (state.stream) {
+          stopCamera(false);
+        }
+
+        const constraints = {
+          audio: false,
+          video: deviceId
+            ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 960 } }
+            : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }
+        };
+
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        state.stream = stream;
+        video.srcObject = stream;
+        await video.play();
+
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        guides.classList.remove('hidden');
+
+        updateCameraStatusUI(true);
+        await populateCameraDevices();
+        showToast('Kamera aktif! Siap berpose.', 'success');
+        return true;
+      } catch (err) {
+        const friendlyError = err.name === 'NotAllowedError'
+          ? 'Izin kamera ditolak oleh browser. Klik ikon gembok/kamera di bilah alamat untuk mengizinkan, atau gunakan "Pilih dari Galeri" / "Foto Sampel".'
+          : 'Kamera tidak ditemukan atau sedang dipakai aplikasi lain. Gunakan "Pilih dari Galeri" atau "Foto Sampel" untuk mencoba.';
+        errorMsg.textContent = friendlyError;
+        updateCameraStatusUI(false);
+        showToast('Gagal mengakses kamera. Gunakan Upload Foto atau Foto Sampel.', 'warning');
+        return false;
+      }
+    }
+
+    function stopCamera(showNotification = true) {
+      if (state.stream) {
+        state.stream.getTracks().forEach(track => track.stop());
+        state.stream = null;
+      }
+      const video = document.getElementById('videoElement');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const guides = document.getElementById('framingGuides');
+
+      video.srcObject = null;
+      video.classList.add('hidden');
+      guides.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+
+      updateCameraStatusUI(false);
+      if (showNotification) {
+        showToast('Kamera dimatikan.', 'info');
+      }
+    }
+
+    function toggleCamera() {
+      if (state.stream) {
+        stopCamera(true);
+      } else {
+        startCamera();
+      }
+    }
+
+    function switchCamera(deviceId) {
+      if (deviceId) {
+        startCamera(deviceId);
+      }
+    }
+
+    function updateCameraStatusUI(isActive) {
+      const dot = document.getElementById('liveDot');
+      const statusText = document.getElementById('liveStatusText');
+      const camBtnIcon = document.getElementById('camBtnIcon');
+      const camBtnText = document.getElementById('camBtnText');
+
+      if (isActive) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        statusText.textContent = 'LIVE STUDIO';
+        camBtnIcon.className = 'ph-bold ph-video-camera-slash text-sm text-red-300';
+        camBtnText.textContent = 'Matikan Kamera';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        statusText.textContent = 'KAMERA NONAKTIF';
+        camBtnIcon.className = 'ph-bold ph-video-camera text-sm text-[#A6DFEF]';
+        camBtnText.textContent = 'Aktifkan Kamera';
+      }
+    }
+
+    function toggleMirror() {
+      state.isMirrored = !state.isMirrored;
+      const video = document.getElementById('videoElement');
+      const btnText = document.getElementById('mirrorBtnText');
+      if (state.isMirrored) {
+        video.classList.add('mirror-x');
+        btnText.textContent = 'Mirror: ON';
+      } else {
+        video.classList.remove('mirror-x');
+        btnText.textContent = 'Mirror: OFF';
+      }
+    }
+
+    /**
+     * TIMER, COUNTDOWN & SHUTTER CAPTURE ENGINE
+     */
+    function setTimer(seconds) {
+      state.timerSeconds = seconds;
+      document.querySelectorAll('.timer-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.timer, 10);
+        if (val === seconds) {
+          btn.className = 'timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition bg-[#065093] text-white shadow';
+        } else {
+          btn.className = 'timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059]';
+        }
+      });
+    }
+
+    function triggerFlash() {
+      const flash = document.getElementById('screenFlash');
+      flash.classList.remove('animate-flash');
+      void flash.offsetWidth; // Force reflow
+      flash.classList.add('animate-flash');
+    }
+
+    function runCountdown(seconds, poseLabel = 'Bersiap Pose!') {
+      return new Promise((resolve) => {
+        if (seconds <= 0) {
+          resolve();
+          return;
+        }
+        const overlay = document.getElementById('countdownOverlay');
+        const numEl = document.getElementById('countdownNumber');
+        const subEl = document.getElementById('countdownSubtext');
+
+        subEl.textContent = poseLabel;
+        overlay.classList.remove('hidden');
+
+        let remaining = seconds;
+        numEl.textContent = remaining;
+        playBeep(740, 0.1, 0.12);
+
+        const interval = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            numEl.textContent = remaining;
+            playBeep(remaining === 1 ? 1046 : 740, 0.1, 0.14);
+          } else {
+            clearInterval(interval);
+            overlay.classList.add('hidden');
+            resolve();
+          }
+        }, 1000);
+      });
+    }
+
+    function captureFrameFromVideo(slotIndex) {
+      const video = document.getElementById('videoElement');
+      if (!video || video.readyState < 2 || !video.videoWidth) return false;
+
+      const targetW = 960;
+      const targetH = 720; // 4:3 Studio Ratio
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = targetW;
+      offCanvas.height = targetH;
+      const ctx = offCanvas.getContext('2d');
+
+      // Calculate center crop for 4:3 aspect ratio
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const targetRatio = targetW / targetH;
+      const videoRatio = vw / vh;
+
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (videoRatio > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
+
+      ctx.save();
+      if (state.isMirrored) {
+        ctx.translate(targetW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      ctx.restore();
+
+      triggerFlash();
+      playShutterSound();
+
+      state.photos[slotIndex] = offCanvas.toDataURL('image/jpeg', 0.95);
+      updateSlotUI();
+      updateShutterButtonUI();
+      renderStripCanvas();
+      return true;
+    }
+
+    async function handleShutterClick() {
+      if (state.isCapturing) return;
+
+      if (!state.stream) {
+        const started = await startCamera();
+        if (!started) return;
+      }
+
+      state.isCapturing = true;
+      const shutterBtn = document.getElementById('shutterBtn');
+      shutterBtn.disabled = true;
+      shutterBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+      try {
+        // Single-slot retake mode
+        if (state.retakeIndex !== null) {
+          const targetIdx = state.retakeIndex;
+          await runCountdown(state.timerSeconds, `Pose Ulang #${targetIdx + 1}`);
+          captureFrameFromVideo(targetIdx);
+          cancelRetake();
+          showToast(`Foto #${targetIdx + 1} berhasil diperbarui!`, 'success');
+          return;
+        }
+
+        // Full or remaining multi-pose session
+        const totalNeeded = LAYOUT_CONFIG[state.layout].count;
+        const currentFilled = state.photos.slice(0, totalNeeded).filter(Boolean).length;
+
+        // If all slots already filled, start fresh from slot #1
+        if (currentFilled >= totalNeeded) {
+          for (let i = 0; i < totalNeeded; i++) {
+            state.photos[i] = null;
+          }
+          updateSlotUI();
+          renderStripCanvas();
+        }
+
+        for (let i = 0; i < totalNeeded; i++) {
+          if (state.photos[i]) continue;
+          await runCountdown(state.timerSeconds, `Pose ${i + 1} dari ${totalNeeded}`);
+          const ok = captureFrameFromVideo(i);
+          if (!ok) break;
+          if (i < totalNeeded - 1) {
+            await new Promise(r => setTimeout(r, 650));
+          }
+        }
+
+        showToast('Sesi foto selesai! Silakan kustomisasi & unduh strip Anda.', 'success');
+      } finally {
+        state.isCapturing = false;
+        shutterBtn.disabled = false;
+        shutterBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+        updateShutterButtonUI();
+      }
+    }
+
+    /**
+     * SLOT MANAGEMENT, RETAKE, UPLOAD & SAMPLE PHOTOS
+     */
+    function startRetakeSlot(index) {
+      if (state.isCapturing) return;
+      state.retakeIndex = index;
+      const banner = document.getElementById('retakeBanner');
+      const text = document.getElementById('retakeBannerText');
+      text.textContent = `Mode Foto Ulang: Mengambil ulang Foto #${index + 1}`;
+      banner.classList.remove('hidden');
+      updateShutterButtonUI();
+
+      if (!state.stream) {
+        startCamera();
+      }
+    }
+
+    function cancelRetake() {
+      state.retakeIndex = null;
+      document.getElementById('retakeBanner').classList.add('hidden');
+      updateShutterButtonUI();
+    }
+
+    function resetAllPhotos() {
+      if (state.isCapturing) return;
+      state.photos = [null, null, null, null, null, null];
+      cancelRetake();
+      updateSlotUI();
+      updateShutterButtonUI();
+      renderStripCanvas();
+      showToast('Semua slot foto telah dikosongkan.', 'info');
+    }
+
+    function updateShutterButtonUI() {
+      const label = document.getElementById('shutterBtnLabel');
+      const cfg = LAYOUT_CONFIG[state.layout];
+      if (state.retakeIndex !== null) {
+        label.textContent = `Ambil Ulang Pose #${state.retakeIndex + 1}`;
+        return;
+      }
+      const filled = state.photos.slice(0, cfg.count).filter(Boolean).length;
+      if (filled === 0) {
+        label.textContent = `Mulai Foto Sesi (${cfg.count} Pose)`;
+      } else if (filled < cfg.count) {
+        label.textContent = `Lanjutkan Sesi (${cfg.count - filled} Pose Lagi)`;
+      } else {
+        label.textContent = `Foto Ulang Semua (${cfg.count} Pose)`;
+      }
+    }
+
+    function updateSlotUI() {
+      const cfg = LAYOUT_CONFIG[state.layout];
+      const container = document.getElementById('slotThumbnails');
+      const badge = document.getElementById('slotIndicatorBadge');
+      const filledCount = state.photos.slice(0, cfg.count).filter(Boolean).length;
+
+      badge.textContent = `Slot: ${filledCount} / ${cfg.count} Terisi`;
+      container.innerHTML = '';
+
+      for (let i = 0; i < cfg.count; i++) {
+        const photoData = state.photos[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => startRetakeSlot(i);
+        btn.title = `Klik untuk foto ulang Slot #${i + 1}`;
+        btn.className = 'relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition group flex items-center justify-center ' +
+          (photoData ? 'border-[#065093] bg-[#163059] shadow-sm' : 'border-dashed border-[#065093]/60 bg-[#CBEFF8] hover:border-[#065093]');
+
+        if (photoData) {
+          btn.innerHTML = `
+            <img src="${photoData}" alt="Pose ${i + 1}" class="w-full h-full object-cover ${FILTER_CONFIG[state.filter].cssClass}" />
+            <div class="absolute inset-0 bg-[#163059]/70 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white">
+              <i class="ph-bold ph-arrows-clockwise text-base text-[#A6DFEF]"></i>
+              <span class="text-[9px] font-bold mt-0.5">Ulangi #${i + 1}</span>
+            </div>
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#163059]/85 text-[#A6DFEF] font-mono text-[9px] font-bold">#${i + 1}</span>
+          `;
+        } else {
+          btn.innerHTML = `
+            <div class="flex flex-col items-center text-[#065093]">
+              <span class="font-mono text-xs font-extrabold">#${i + 1}</span>
+              <span class="text-[9px] font-semibold opacity-75">Kosong</span>
+            </div>
+          `;
+        }
+        container.appendChild(btn);
+      }
+    }
+
+    function triggerUpload() {
+      const input = document.getElementById('photoUploadInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('photoUploadInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const totalSlots = LAYOUT_CONFIG[state.layout].count;
+      let loaded = 0;
+
+      files.slice(0, totalSlots).forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          // Find next empty slot or overwrite sequentially from 0
+          let targetIdx = state.photos.slice(0, totalSlots).findIndex(p => !p);
+          if (targetIdx === -1) targetIdx = idx % totalSlots;
+          state.photos[targetIdx] = ev.target.result;
+          loaded += 1;
+
+          if (loaded === Math.min(files.length, totalSlots)) {
+            updateSlotUI();
+            updateShutterButtonUI();
+            renderStripCanvas();
+            showToast(`${loaded} foto berhasil diunggah ke strip!`, 'success');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    function useSamplePhotos() {
+      const palettes = [
+        { bg1: '#0E2140', bg2: '#065093', accent: '#A6DFEF', label: 'POSE 01 • SMILE' },
+        { bg1: '#163059', bg2: '#1D4ED8', accent: '#FDE047', label: 'POSE 02 • V-SIGN' },
+        { bg1: '#043D73', bg2: '#0284C7', accent: '#F9A8D4', label: 'POSE 03 • HEART' },
+        { bg1: '#1E1B4B', bg2: '#3730A3', accent: '#A6DFEF', label: 'POSE 04 • COOL' },
+        { bg1: '#0F172A', bg2: '#065093', accent: '#6EE7B7', label: 'POSE 05 • WINK' },
+        { bg1: '#172554', bg2: '#2563EB', accent: '#FDBA74', label: 'POSE 06 • CHEERS' }
+      ];
+
+      palettes.forEach((pal, idx) => {
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 720;
+        const ctx = c.getContext('2d');
+
+        // Studio backdrop gradient
+        const grad = ctx.createLinearGradient(0, 0, 960, 720);
+        grad.addColorStop(0, pal.bg1);
+        grad.addColorStop(1, pal.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 960, 720);
+
+        // Soft studio spotlight ring
+        ctx.beginPath();
+        ctx.arc(480, 350, 230, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+
+        // Stylized portrait silhouette
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.arc(480, 285, 86, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(480, 520, 165, 130, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Studio tag
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(pal.label, 480, 645);
+
+        state.photos[idx] = c.toDataURL('image/png');
+      });
+
+      cancelRetake();
+      updateSlotUI();
+      updateShutterButtonUI();
+      renderStripCanvas();
+      showToast('Foto sampel studio berhasil dimuat!', 'success');
+    }
+
+    /**
+     * LAYOUT, FILTER & CUSTOMIZATION CONTROLS
+     */
+    function setLayout(layoutKey) {
+      if (!LAYOUT_CONFIG[layoutKey]) return;
+      state.layout = layoutKey;
+      const cfg = LAYOUT_CONFIG[layoutKey];
+
+      document.getElementById('layoutCountTag').textContent = `${cfg.count} Foto`;
+      updateActiveTemplateDimLabel();
+
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        const isSelected = btn.dataset.layout === layoutKey;
+        const titleEl = btn.querySelector('div > div:first-child');
+        const subEl = btn.querySelector('div > div:last-child');
+        if (isSelected) {
+          btn.className = 'layout-btn p-3 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition flex items-center gap-3 shadow-sm';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-white';
+          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8]';
+        } else {
+          btn.className = 'layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-[#163059]';
+          if (subEl) subEl.className = 'text-[10px] text-[#163059]/75';
+        }
+      });
+
+      cancelRetake();
+      updateSlotUI();
+      updateShutterButtonUI();
+      renderStripCanvas();
+    }
+
+    function setFilter(filterKey) {
+      if (!FILTER_CONFIG[filterKey]) return;
+      state.filter = filterKey;
+      const cfg = FILTER_CONFIG[filterKey];
+
+      document.getElementById('activeFilterLabel').textContent = cfg.label;
+
+      // Update live video CSS filter
+      const video = document.getElementById('videoElement');
+      Object.values(FILTER_CONFIG).forEach(f => {
+        if (f.cssClass) video.classList.remove(f.cssClass);
+      });
+      video.classList.add(cfg.cssClass);
+
+      // Subtle cool cobalt tint in live preview
+      const tint = document.getElementById('liveTintOverlay');
+      tint.style.opacity = filterKey === 'cool-cobalt' ? '0.28' : '0';
+
+      // Update filter button styling
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isSelected = btn.dataset.filter === filterKey;
+        const titleEl = btn.querySelector('div:first-child');
+        const subEl = btn.querySelector('div:last-child');
+        if (isSelected) {
+          btn.className = 'filter-btn px-3 py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-white';
+          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8]';
+        } else {
+          btn.className = 'filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-[#163059]';
+          if (subEl) subEl.className = 'text-[10px] text-[#163059]/75';
+        }
+      });
+
+      updateSlotUI();
+      renderStripCanvas();
+    }
+
+    function setFrameTemplate(templateKey) {
+      if (templateKey === 'custom-png' && !state.customFrameImg) {
+        triggerFrameUpload();
+        return;
+      }
+
+      state.frameTemplate = templateKey;
+
+      const clearBtn = document.getElementById('clearCanvaFrameBtn');
+      const downloadUploadedBtn = document.getElementById('downloadUploadedTemplateBtn');
+      if (clearBtn) {
+        if (state.customFrameImg) {
+          clearBtn.classList.remove('hidden');
+          if (downloadUploadedBtn) downloadUploadedBtn.classList.remove('hidden');
+        } else {
+          clearBtn.classList.add('hidden');
+          if (downloadUploadedBtn) downloadUploadedBtn.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.template-btn').forEach(btn => {
+        const isSelected = btn.dataset.template === templateKey;
+        const titleEl = btn.querySelector('.min-w-0 > div:first-child');
+        const subEl = btn.querySelector('.min-w-0 > div:last-child');
+        if (isSelected) {
+          btn.className = 'template-btn p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5';
+          if (titleEl) titleEl.className = 'text-xs font-extrabold text-white leading-tight';
+          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8] truncate';
+        } else {
+          btn.className = 'template-btn p-2.5 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
+          if (titleEl) titleEl.className = 'text-xs font-extrabold text-[#163059] leading-tight';
+          if (subEl) subEl.className = 'text-[10px] text-[#065093] font-semibold truncate';
+        }
+      });
+
+      renderStripCanvas();
+    }
+
+    function clearCustomFrame() {
+      state.customFrameImg = null;
+      state.customFrameDataUrl = null;
+      state.customFrameName = '';
+      document.getElementById('customFrameStatus').textContent = 'File PNG Transparan';
+      setFrameTemplate('solid');
+      showToast('Template Canva dihapus. Kembali ke frame standar.', 'info');
+    }
+
+    function triggerFrameUpload() {
+      const input = document.getElementById('frameUploadInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('frameUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          // Pastikan frame yang diunggah selalu dinormalisasi menjadi PNG murni (image/png)
+          const purePngDataUrl = convertImageElementToPurePNG(img);
+          const purePngName = file.name.replace(/\.[^/.]+$/, '') + '.png';
+          const purePngImg = new Image();
+          purePngImg.onload = () => {
+            state.customFrameImg = purePngImg;
+            state.customFrameDataUrl = purePngDataUrl;
+            state.customFrameName = purePngName;
+            document.getElementById('customFrameStatus').textContent = purePngName;
+            setFrameTemplate('custom-png');
+            showToast('Template PNG Canva berhasil dipasang ke strip!', 'success');
+          };
+          purePngImg.src = purePngDataUrl;
+        };
+        img.onerror = () => {
+          showToast('Gagal memuat file template Canva. Pastikan format PNG/SVG valid.', 'error');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    function setSticker(stickerKey) {
+      state.sticker = stickerKey;
+      document.querySelectorAll('.sticker-btn').forEach(btn => {
+        const isSelected = btn.dataset.sticker === stickerKey;
+        if (isSelected) {
+          btn.className = 'sticker-btn py-2 px-2 rounded-xl border-2 border-[#065093] bg-[#065093] text-xs font-bold text-white transition shadow-sm';
+        } else {
+          btn.className = 'sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition';
+        }
+      });
+      renderStripCanvas();
+    }
+
+    /**
+     * STANDARD TRANSPARENT PNG TEMPLATE GENERATOR & DOWNLOADS
+     */
+    function updateActiveTemplateDimLabel() {
+      const cfg = LAYOUT_CONFIG[state.layout];
+      const labelEl = document.getElementById('activeTemplateDimLabel');
+      if (labelEl && cfg) {
+        labelEl.textContent = `${cfg.label} • ${cfg.width}×${cfg.height} px (.PNG)`;
+      }
+    }
+
+    function convertImageElementToPurePNG(img) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0);
+      return c.toDataURL('image/png');
+    }
+
+    function dataUrlToPngBlob(pngDataUrl) {
+      const parts = pngDataUrl.split(',');
+      const byteString = atob(parts[1]);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      return new Blob([ab], { type: 'image/png' });
+    }
+
+    function ensurePurePngDataUrl(dataUrl) {
+      return new Promise((resolve, reject) => {
+        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,')) {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            resolve(convertImageElementToPurePNG(img));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = () => reject(new Error('Gagal mengonversi gambar ke PNG murni'));
+        img.src = dataUrl;
+      });
+    }
+
+    async function triggerSafeDownload(dataUrl, fileName, successMessage) {
+      try {
+        const purePngDataUrl = await ensurePurePngDataUrl(dataUrl);
+        const pureFileName = (fileName || 'wavephotobooth.png').replace(/\.[^/.]+$/, '') + '.png';
+        const pngBlob = dataUrlToPngBlob(purePngDataUrl);
+        const blobUrl = URL.createObjectURL(pngBlob);
+
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = pureFileName;
+        link.type = 'image/png';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+
+        // Jika dibuka di dalam iframe pratinjau yang memblokir atribut download, tampilkan modal simpan gambar
+        let isSandboxedIframe = false;
+        try {
+          isSandboxedIframe = window.self !== window.top;
+        } catch (e) {
+          isSandboxedIframe = true;
+        }
+
+        if (isSandboxedIframe) {
+          openFallbackModal(purePngDataUrl, pureFileName);
+        } else {
+          showToast(successMessage, 'success');
+        }
+      } catch (err) {
+        showToast('Gagal menyiapkan file PNG murni untuk diunduh.', 'error');
+      }
+    }
+
+    function generateStandardPNGCanvas(layoutKey) {
+      const cfg = LAYOUT_CONFIG[layoutKey] || LAYOUT_CONFIG['1x4'];
+      const { cols, rows, count, width, height } = cfg;
+      const photoW = layoutKey === '1x1' ? 840 : 600;
+      const photoH = layoutKey === '1x1' ? 630 : 450;
+      const outerPad = 44;
+      const topOffset = 60;
+      const gap = 24;
+
+      const tplCanvas = document.createElement('canvas');
+      tplCanvas.width = width;
+      tplCanvas.height = height;
+      const ctx = tplCanvas.getContext('2d');
+
+      // 1. Warna dasar bingkai Ocean Blue
+      ctx.fillStyle = '#065093';
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Garis bingkai tipis di tepi dalam
+      ctx.strokeStyle = '#A6DFEF';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, width - 28, height - 28);
+
+      // 3. Lubangi area slot foto agar transparan (siap diedit di Canva / diunggah ulang)
+      for (let i = 0; i < count; i++) {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const x = outerPad + c * (photoW + gap);
+        const y = topOffset + r * (photoH + gap);
+
+        // Bingkai tepi luar lubang slot
+        ctx.strokeStyle = '#A6DFEF';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x - 2, y - 2, photoW + 4, photoH + 4);
+
+        // Hapus isi kotak menjadi transparan penuh (alpha = 0)
+        ctx.clearRect(x, y, photoW, photoH);
+      }
+
+      // 4. Dekorasi bintang & teks footer standar
+      const lastSlotBottom = topOffset + rows * photoH + (rows - 1) * gap;
+      drawStar(ctx, 38, 66, 18, 6, '#FFFFFF');
+      drawStar(ctx, width - 38, lastSlotBottom + 4, 18, 6, '#FFFFFF');
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('WAVE PHOTOBOOTH • JUUN BDAY', width / 2, lastSlotBottom + 54);
+
+      ctx.fillStyle = '#A6DFEF';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText('DD.MM.YYYY • H2H WAVE ID x MARMOYUU', width / 2, lastSlotBottom + 90);
+      ctx.restore();
+
+      return tplCanvas;
+    }
+
+    function openFallbackModal(dataUrl, fileName) {
+      const modal = document.getElementById('fallbackDownloadModal');
+      const img = document.getElementById('fallbackModalImg');
+      const link = document.getElementById('fallbackModalLink');
+      const title = document.getElementById('fallbackModalTitle');
+      if (!modal || !img || !link) return;
+
+      title.textContent = fileName;
+      img.src = dataUrl;
+      link.href = dataUrl;
+      link.download = fileName;
+      modal.classList.remove('hidden');
+    }
+
+    function closeFallbackModal() {
+      const modal = document.getElementById('fallbackDownloadModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function downloadCanvaTemplate(layoutKey = state.layout) {
+      try {
+        const cfg = LAYOUT_CONFIG[layoutKey] || LAYOUT_CONFIG['1x4'];
+        const tplCanvas = generateStandardPNGCanvas(layoutKey);
+        const dataUrl = tplCanvas.toDataURL('image/png');
+        triggerSafeDownload(
+          dataUrl,
+          cfg.fileName,
+          `Template PNG ${cfg.label} (${cfg.width}×${cfg.height} px) berhasil diunduh!`
+        );
+      } catch (err) {
+        showToast('Gagal mengunduh template PNG.', 'error');
+      }
+    }
+
+    function downloadUploadedTemplate() {
+      if (!state.customFrameDataUrl) {
+        showToast('Belum ada file template kustom yang diunggah.', 'warning');
+        return;
+      }
+      triggerSafeDownload(
+        state.customFrameDataUrl,
+        state.customFrameName || 'wavephotobooth-custom-template.png',
+        'File template kustom berhasil diunduh!'
+      );
+    }
+
+    function renderProvidedTemplates() {
+      const section = document.getElementById('providedTemplatesSection');
+      const list = document.getElementById('providedTemplatesList');
+      if (!section || !list || !PROVIDED_TEMPLATES.length) return;
+
+      section.classList.remove('hidden');
+      list.innerHTML = '';
+
+      PROVIDED_TEMPLATES.forEach((tpl) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-[#065093] hover:bg-[#043D73] text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm';
+        btn.innerHTML = `<i class="ph-bold ph-download-simple"></i><span>${tpl.title}</span>`;
+        btn.onclick = async () => {
+          const normalizedFile = tpl.file.replace(/\u00d7/g, 'x');
+          const pureDownloadName = normalizedFile.replace(/\.[^/.]+$/, '') + '.png';
+
+          // 1. Jika dibuka lokal lewat file:/// (Chrome memblokir fetch lokal), gunakan unduhan langsung
+          if (window.location.protocol === 'file:') {
+            const a = document.createElement('a');
+            a.href = normalizedFile;
+            a.download = pureDownloadName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`Mengunduh "${pureDownloadName}"... Pastikan file ada di folder yang sama.`, 'info');
+            return;
+          }
+
+          // 2. Jika sudah online di Netlify (http/https), paksa Accept: image/png & konversi ulang via Canvas ke PNG murni
+          const baseName = normalizedFile.replace(/\.[^/.]+$/, '');
+          const candidates = Array.from(new Set([
+            normalizedFile,
+            tpl.file,
+            `${baseName}.png`,
+            `${baseName}.jpg`,
+            `${baseName}.jpeg`,
+            `${baseName}.PNG`,
+            `${baseName}.JPG`,
+            `${normalizedFile}.png`,
+            `${tpl.file}.png`
+          ]));
+
+          for (const candidate of candidates) {
+            try {
+              const res = await fetch(candidate, {
+                cache: 'no-store',
+                headers: { 'Accept': 'image/png' }
+              });
+              if (!res.ok) continue;
+
+              // Tolak jika server Netlify mengembalikan halaman HTML SPA fallback
+              const contentType = (res.headers.get('content-type') || '').toLowerCase();
+              if (contentType.includes('text/html')) continue;
+
+              const blob = await res.blob();
+              if (blob.type && blob.type.toLowerCase().includes('text/html')) continue;
+
+              // Decode gambar (meskipun Netlify CDN mengirim WebP) lalu encode ulang menjadi PNG murni
+              const tempUrl = URL.createObjectURL(blob);
+              const purePngDataUrl = await new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                  try {
+                    const pngUrl = convertImageElementToPurePNG(img);
+                    URL.revokeObjectURL(tempUrl);
+                    resolve(pngUrl);
+                  } catch (err) {
+                    URL.revokeObjectURL(tempUrl);
+                    reject(err);
+                  }
+                };
+                img.onerror = () => {
+                  URL.revokeObjectURL(tempUrl);
+                  reject(new Error('Bukan file gambar valid'));
+                };
+                img.src = tempUrl;
+              });
+
+              await triggerSafeDownload(
+                purePngDataUrl,
+                pureDownloadName,
+                `Template "${pureDownloadName}" (PNG Murni) berhasil diunduh!`
+              );
+              return;
+            } catch (e) {
+              // Lanjut ke kandidat berikutnya
+            }
+          }
+
+          showToast(`File "${normalizedFile}" belum terunggah di server (404). Pastikan upload 1 FOLDER penuh berisi index.html & file gambar.`, 'error');
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    /**
+     * HEADER LOGO FALLBACK HANDLER
+     */
+    function handleLogoFallback(imgEl) {
+      if (!imgEl) return;
+      const fallbacks = ['logo-wave.jpg', 'logo-wave.PNG', 'logo-wave.JPG', 'logo.png', 'logo.jpg'];
+      const tried = parseInt(imgEl.dataset.fallbackIdx || '0', 10);
+
+      if (tried < fallbacks.length) {
+        imgEl.dataset.fallbackIdx = String(tried + 1);
+        imgEl.src = fallbacks[tried];
+        return;
+      }
+
+      // Jika semua file logo lokal tidak ditemukan, tampilkan ikon SVG gelombang bawaan
+      imgEl.classList.add('hidden');
+      const fallbackSvg = imgEl.nextElementSibling;
+      if (fallbackSvg) {
+        fallbackSvg.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * HIGH-RESOLUTION PHOTO STRIP CANVAS RENDERER
+     */
+    function isLightColor(hex) {
+      if (!hex || typeof hex !== 'string') return false;
+      const clean = hex.replace('#', '');
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.65;
+    }
+
+    function getFormattedDate() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function getCanvasFilterString() {
+      const cfg = FILTER_CONFIG[state.filter];
+      return cfg ? cfg.canvasFilter : 'none';
+    }
+
+    function drawStar(ctx, cx, cy, outerR, innerR, color) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.fillStyle = color;
+      const spikes = 4;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / spikes - Math.PI / 2;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDecorations(ctx, width, height, lastSlotBottom, textColor, accentColor) {
+      if (state.sticker === 'none') return;
+
+      if (state.sticker === 'sparkle') {
+        drawStar(ctx, 38, 66, 18, 6, textColor);
+        drawStar(ctx, width - 38, lastSlotBottom + 4, 18, 6, textColor);
+        drawStar(ctx, width - 48, 54, 10, 3.5, accentColor);
+        drawStar(ctx, 48, lastSlotBottom + 14, 10, 3.5, accentColor);
+      } else if (state.sticker === 'ribbon') {
+        ctx.save();
+        ctx.fillStyle = accentColor;
+        const rx = width - 64;
+        const ry = 46;
+        // Left & right ribbon loops
+        ctx.beginPath();
+        ctx.ellipse(rx - 12, ry, 13, 8, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(rx + 12, ry, 13, 8, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        // Center knot
+        ctx.fillStyle = textColor;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (state.sticker === 'film') {
+        ctx.save();
+        ctx.fillStyle = accentColor;
+        const holeW = 14;
+        const holeH = 10;
+        for (let x = 28; x < width - 28; x += 34) {
+          ctx.fillRect(x, 24, holeW, holeH);
+          ctx.fillRect(x, height - 34, holeW, holeH);
+        }
+        ctx.restore();
+      }
+    }
+
+    function loadImageAsync(src) {
+      return new Promise((resolve) => {
+        if (!src) {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    let renderSequenceId = 0;
+
+    async function renderStripCanvas() {
+      const currentSeq = ++renderSequenceId;
+      const canvas = document.getElementById('stripCanvas');
+      if (!canvas) return;
+
+      const cfg = LAYOUT_CONFIG[state.layout] || LAYOUT_CONFIG['1x4'];
+      const { cols, rows, count, width, height } = cfg;
+      const photoW = state.layout === '1x1' ? 840 : 600;
+      const photoH = state.layout === '1x1' ? 630 : 450;
+      const outerPad = 44;
+      const topOffset = 60;
+      const gap = 24;
+
+      // Preload all active slot images before painting
+      const loadedPhotos = await Promise.all(
+        Array.from({ length: count }, (_, idx) => loadImageAsync(state.photos[idx]))
+      );
+
+      // Abort if a newer render request started while loading images
+      if (currentSeq !== renderSequenceId) return;
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const resBadge = document.getElementById('resolutionBadge');
+      if (resBadge) {
+        resBadge.textContent = `${width}×${height} PNG`;
+      }
+
+      const isCustomOverlay = state.frameTemplate === 'custom-png' && state.customFrameImg;
+      const lightBg = isLightColor(state.frameColor);
+      const textColor = lightBg ? '#163059' : '#FFFFFF';
+      const accentColor = lightBg ? '#065093' : '#A6DFEF';
+
+      // 1. Frame Base Background
+      ctx.fillStyle = state.frameColor;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Render Each Photo Slot
+      const canvasFilter = getCanvasFilterString();
+      for (let i = 0; i < count; i++) {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const x = outerPad + c * (photoW + gap);
+        const y = topOffset + r * (photoH + gap);
+        const img = loadedPhotos[i];
+
+        if (img) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, photoW, photoH);
+          ctx.clip();
+
+          if (canvasFilter && canvasFilter !== 'none') {
+            ctx.filter = canvasFilter;
+          }
+
+          // Center-crop image to fit slot cleanly
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          const slotRatio = photoW / photoH;
+          const imgRatio = iw / ih;
+
+          let sx = 0, sy = 0, sw = iw, sh = ih;
+          if (imgRatio > slotRatio) {
+            sw = ih * slotRatio;
+            sx = (iw - sw) / 2;
+          } else {
+            sh = iw / slotRatio;
+            sy = (ih - sh) / 2;
+          }
+
+          ctx.drawImage(img, sx, sy, sw, sh, x, y, photoW, photoH);
+          ctx.restore();
+        } else {
+          // Empty slot placeholder
+          ctx.save();
+          ctx.fillStyle = lightBg ? 'rgba(22, 48, 89, 0.08)' : 'rgba(255, 255, 255, 0.1)';
+          ctx.fillRect(x, y, photoW, photoH);
+
+          ctx.strokeStyle = lightBg ? 'rgba(22, 48, 89, 0.25)' : 'rgba(166, 223, 239, 0.35)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([12, 10]);
+          ctx.strokeRect(x + 8, y + 8, photoW - 16, photoH - 16);
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = lightBg ? 'rgba(22, 48, 89, 0.5)' : 'rgba(166, 223, 239, 0.65)';
+          ctx.font = '700 26px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`POSE #${i + 1}`, x + photoW / 2, y + photoH / 2);
+          ctx.restore();
+        }
+      }
+
+      // 3. Overlay Custom Canva PNG Frame OR Standard Frame Branding
+      if (isCustomOverlay) {
+        ctx.drawImage(state.customFrameImg, 0, 0, width, height);
+      } else {
+        // Subtle inner frame border
+        ctx.save();
+        ctx.strokeStyle = lightBg ? 'rgba(22, 48, 89, 0.22)' : 'rgba(166, 223, 239, 0.45)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(14, 14, width - 28, height - 28);
+        ctx.restore();
+
+        const lastSlotBottom = topOffset + rows * photoH + (rows - 1) * gap;
+        drawDecorations(ctx, width, height, lastSlotBottom, textColor, accentColor);
+
+        // Footer Studio Title & Optional Date
+        ctx.save();
+        ctx.textAlign = 'center';
+        const titleText = (state.footerText || '').trim();
+        if (titleText) {
+          ctx.fillStyle = textColor;
+          ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(titleText, width / 2, lastSlotBottom + 54);
+        }
+
+        if (state.showDate) {
+          ctx.fillStyle = accentColor;
+          ctx.font = '700 18px "JetBrains Mono", monospace';
+          const dateY = titleText ? lastSlotBottom + 90 : lastSlotBottom + 68;
+          ctx.fillText(`${getFormattedDate()} • H2H WAVE ID x MARMOYUU`, width / 2, dateY);
+        }
+        ctx.restore();
+      }
+    }
+
+    function downloadStrip() {
+      const canvas = document.getElementById('stripCanvas');
+      if (!canvas) return;
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const cfg = LAYOUT_CONFIG[state.layout] || LAYOUT_CONFIG['1x4'];
+        const stamp = getFormattedDate().replace(/\./g, '-');
+        const fileName = `WAVEPhotobooth-${cfg.label.replace(/\s+/g, '')}-${stamp}.png`;
+        triggerSafeDownload(dataUrl, fileName, 'Foto strip PNG berhasil diunduh!');
+      } catch (err) {
+        showToast('Gagal mengunduh foto strip PNG.', 'error');
+      }
+    }
+
+    // Initialize UI & Preview on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateActiveTemplateDimLabel();
+      updateSlotUI();
+      updateShutterButtonUI();
+      renderProvidedTemplates();
+      renderStripCanvas();
+    });
+  </script>
+</body>
+</html>
