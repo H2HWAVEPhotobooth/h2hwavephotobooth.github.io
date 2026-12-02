@@ -122,21 +122,21 @@
 
     /* 1. TAMPILAN DEFAULT: MOBILE & TABLET (< 1024px) */
     .bg-responsive-wave {
-      background-color: #163059;               /* Warna cadangan saat gambar dimuat */
-      background-image: url('./bg-mobile.jpg'); /* Gambar khusus mobile */
-      background-size: cover;                  /* Menyesuaikan layar tanpa gepeng */
-      background-position: center top;         /* Fokus dari bagian atas layar HP */
+      background-color: #163059;
+      background-image: url('./bg-mobile.jpg');
+      background-size: cover;
+      background-position: center top;
       background-repeat: no-repeat;
-      background-attachment: scroll;           /* Wajib 'scroll' agar tidak nge-zoom patah di HP */
+      background-attachment: scroll;
     }
 
-    /* 2. TAMPILAN DESKTOP / LAPTOP (>= 1024px, saat layout berubah jadi 2 kolom) */
+    /* 2. TAMPILAN DESKTOP / LAPTOP (>= 1024px) */
     @media (min-width: 1024px) {
       .bg-responsive-wave {
-        background-image: url('./bg-desktop.jpg'); /* Gambar khusus desktop */
+        background-image: url('./bg-desktop.jpg');
         background-size: cover;
-        background-position: center center;        /* Fokus tepat di tengah monitor */
-        background-attachment: fixed;              /* Background diam elegan saat di-scroll */
+        background-position: center center;
+        background-attachment: fixed;
       }
     }
   </style>
@@ -495,10 +495,10 @@
     </section>
 
     <!-- RIGHT COLUMN: Frame Customization & Live High-Res Strip Preview (5 cols on lg) -->
-    <aside class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-22">
+    <aside class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-22 min-w-0">
       
       <!-- Frame Customization Card (Top Right Ice Sky Blue Card) -->
-      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-xl text-[#163059]">
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-xl text-[#163059] min-w-0">
         <div class="flex items-center justify-between mb-3.5">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
             <i class="ph-bold ph-palette text-[#065093] text-sm"></i> Kustomisasi Frame &amp; Stiker
@@ -506,7 +506,7 @@
           <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#065093] text-white">JUUN BDAY</span>
         </div>
 
-        <!-- Frame Template Selector (Default Solid + Upload Canva) -->
+        <!-- Frame Template Selector (Default Solid + Upload Canva + Direct Studio Templates) -->
         <div class="mb-4">
           <div class="flex items-center justify-between mb-2">
             <label class="block text-xs font-bold text-[#163059]">Template Frame Strip</label>
@@ -515,7 +515,7 @@
                 <i class="ph-bold ph-download-simple"></i> Unduh File
               </button>
               <button id="clearCanvaFrameBtn" onclick="clearCustomFrame()" class="hidden text-[11px] font-bold text-red-700 hover:underline flex items-center gap-1">
-                <i class="ph-bold ph-x-circle"></i> Hapus
+                <i class="ph-bold ph-x-circle"></i> Lepas Frame
               </button>
             </div>
           </div>
@@ -541,13 +541,25 @@
             </button>
           </div>
 
+          <!-- Direct-Use Studio Canva Templates (1-Click Apply Without Downloading) -->
+          <div id="studioDirectTemplatesBox" class="hidden mt-2.5 p-2.5 rounded-2xl bg-[#CBEFF8] border border-[#6EC1DA] flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-[#163059] flex items-center gap-1">
+                <i class="ph-bold ph-sparkle text-[#065093] text-sm"></i>
+                <span>Template Studio (Klik Langsung Pakai)</span>
+              </span>
+              <span class="text-[10px] font-mono font-bold text-[#065093]">1-Klik</span>
+            </div>
+            <div id="studioDirectTemplatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
           <!-- Download Standard PNG & Provided Templates Box -->
           <div class="mt-2.5 p-2.5 rounded-2xl bg-[#CBEFF8] border border-[#6EC1DA] flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-[11px] font-extrabold text-[#163059] flex items-center gap-1">
                   <i class="ph-bold ph-image text-[#065093] text-sm"></i>
-                  <span>Unduh Template PNG</span>
+                  <span>Unduh Template Kosong PNG</span>
                 </div>
                 <div id="activeTemplateDimLabel" class="text-[10px] font-mono font-semibold text-[#065093] truncate">
                   Strip 1×4 • 688×2060 px (.PNG)
@@ -572,7 +584,7 @@
 
             <!-- Optional Hosted/Provided Templates List (Populated if PROVIDED_TEMPLATES has entries) -->
             <div id="providedTemplatesSection" class="hidden pt-1.5 border-t border-[#6EC1DA]/60 flex flex-col gap-1.5">
-              <span class="text-[10px] font-bold text-[#163059]/80">Template Tersedia dari Studio:</span>
+              <span class="text-[10px] font-bold text-[#163059]/80">Unduh File Desain Studio:</span>
               <div id="providedTemplatesList" class="flex flex-wrap gap-1.5"></div>
             </div>
           </div>
@@ -636,7 +648,7 @@
       </div>
 
       <!-- Final Photo Strip Preview & Download Card (Bottom Right Ice Sky Blue Card with Ocean Blue Inner Box) -->
-      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col items-center text-[#163059]">
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col items-center text-[#163059] min-w-0">
         <div class="w-full flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#065093]"></span>
@@ -651,8 +663,10 @@
         </div>
 
         <!-- Canvas Preview Container (Ocean Blue #065093 matching reference) -->
-        <div class="w-full bg-[#065093] bg-studio-grid rounded-2xl p-4 sm:p-6 border-2 border-[#043D73] flex flex-col items-center justify-center overflow-hidden shadow-inner relative">
-          <canvas id="stripCanvas" class="max-h-[460px] w-auto h-auto rounded shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-shadow duration-300 touch-none cursor-grab active:cursor-grabbing select-none"></canvas>
+        <div class="w-full bg-[#065093] bg-studio-grid rounded-2xl p-3.5 sm:p-5 border-2 border-[#043D73] flex flex-col items-center justify-center overflow-hidden shadow-inner relative min-w-0">
+          <div id="stripPreviewStage" class="w-full flex items-center justify-center min-w-0">
+            <canvas id="stripCanvas" class="max-w-full max-h-[440px] w-auto h-auto object-contain block rounded shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-shadow duration-300 touch-none cursor-grab active:cursor-grabbing select-none"></canvas>
+          </div>
           <p class="mt-2.5 text-[10px] font-medium text-[#CBEFF8]/90 text-center">
             Sentuh / klik foto pada strip untuk menggeser posisi, zoom, putar, atau tempel stiker bebas.
           </p>
@@ -815,8 +829,6 @@
       { title: 'Template JUUN BDAY (1x1)', file: 'templatejuun1x1.png', layout: '1x1' },
       { title: 'Template JUUN BDAY (2x2)', file: 'templatejuun2x2.png', layout: '2x2' },
       { title: 'Template JUUN BDAY (2x3)', file: 'templatejuun2x3.png', layout: '2x3' }
-
-
     ];
 
     /**
@@ -857,6 +869,7 @@
       isCapturing: false,
       retakeIndex: null,
       frameTemplate: 'solid', // 'solid' | 'custom-png'
+      activeProvidedTemplate: null,
       customFrameImg: null,
       customFrameDataUrl: null,
       customFrameName: '',
@@ -1261,6 +1274,7 @@
             state.photoEdits[i] = createDefaultPhotoEdit();
           }
           updateSlotUI();
+          syncPreviewEditorUI();
           renderStripCanvas(false);
         }
 
@@ -1461,6 +1475,7 @@
         state.photoEdits[idx] = createDefaultPhotoEdit();
       });
 
+      state.selectedSlot = 0;
       cancelRetake();
       updateSlotUI();
       updateShutterButtonUI();
@@ -1476,6 +1491,10 @@
       if (!LAYOUT_CONFIG[layoutKey]) return;
       state.layout = layoutKey;
       const cfg = LAYOUT_CONFIG[layoutKey];
+
+      if (state.selectedSlot >= cfg.count) {
+        state.selectedSlot = 0;
+      }
 
       document.getElementById('layoutCountTag').textContent = `${cfg.count} Foto`;
       updateActiveTemplateDimLabel();
@@ -1496,9 +1515,6 @@
       });
 
       cancelRetake();
-      if (state.selectedSlot >= cfg.count) {
-        state.selectedSlot = 0;
-      }
       updateSlotUI();
       updateShutterButtonUI();
       syncPreviewEditorUI();
@@ -1539,91 +1555,6 @@
       updateSlotUI();
       renderStripCanvas(false);
     }
-
-    function setFrameTemplate(templateKey) {
-      if (templateKey === 'custom-png' && !state.customFrameImg) {
-        triggerFrameUpload();
-        return;
-      }
-
-      state.frameTemplate = templateKey;
-
-      const clearBtn = document.getElementById('clearCanvaFrameBtn');
-      const downloadUploadedBtn = document.getElementById('downloadUploadedTemplateBtn');
-      if (clearBtn) {
-        if (state.customFrameImg) {
-          clearBtn.classList.remove('hidden');
-          if (downloadUploadedBtn) downloadUploadedBtn.classList.remove('hidden');
-        } else {
-          clearBtn.classList.add('hidden');
-          if (downloadUploadedBtn) downloadUploadedBtn.classList.add('hidden');
-        }
-      }
-
-      document.querySelectorAll('.template-btn').forEach(btn => {
-        const isSelected = btn.dataset.template === templateKey;
-        const titleEl = btn.querySelector('.min-w-0 > div:first-child');
-        const subEl = btn.querySelector('.min-w-0 > div:last-child');
-        if (isSelected) {
-          btn.className = 'template-btn p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5';
-          if (titleEl) titleEl.className = 'text-xs font-extrabold text-white leading-tight';
-          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8] truncate';
-        } else {
-          btn.className = 'template-btn p-2.5 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
-          if (titleEl) titleEl.className = 'text-xs font-extrabold text-[#163059] leading-tight';
-          if (subEl) subEl.className = 'text-[10px] text-[#065093] font-semibold truncate';
-        }
-      });
-
-      renderStripCanvas(false);
-    }
-
-    function clearCustomFrame() {
-      state.customFrameImg = null;
-      state.customFrameDataUrl = null;
-      state.customFrameName = '';
-      document.getElementById('customFrameStatus').textContent = 'File PNG Transparan';
-      setFrameTemplate('solid');
-      showToast('Template Canva dihapus. Kembali ke frame standar.', 'info');
-    }
-
-    function triggerFrameUpload() {
-      const input = document.getElementById('frameUploadInput');
-      input.value = '';
-      input.click();
-    }
-
-    document.getElementById('frameUploadInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          // Normalisasi ke PNG murni agar tidak pernah tersimpan/terunduh sebagai WebP
-          const normCanvas = document.createElement('canvas');
-          normCanvas.width = img.naturalWidth || 688;
-          normCanvas.height = img.naturalHeight || 2060;
-          const nCtx = normCanvas.getContext('2d');
-          nCtx.drawImage(img, 0, 0);
-          const purePngDataUrl = normCanvas.toDataURL('image/png');
-
-          const baseName = file.name.replace(/\.[^/.]+$/, '');
-          state.customFrameImg = img;
-          state.customFrameDataUrl = purePngDataUrl;
-          state.customFrameName = `${baseName}.png`;
-          document.getElementById('customFrameStatus').textContent = state.customFrameName;
-          setFrameTemplate('custom-png');
-          showToast('Template PNG Canva berhasil dipasang ke strip!', 'success');
-        };
-        img.onerror = () => {
-          showToast('Gagal memuat file template Canva. Pastikan format PNG/SVG valid.', 'error');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
 
     function setFrameColor(hex) {
       state.frameColor = hex;
@@ -1675,14 +1606,311 @@
       renderStripCanvas(false);
     }
 
-    /**
-     * STANDARD TRANSPARENT PNG TEMPLATE GENERATOR & PURE-PNG DOWNLOADS
-     */
     function updateActiveTemplateDimLabel() {
       const cfg = LAYOUT_CONFIG[state.layout];
       const labelEl = document.getElementById('activeTemplateDimLabel');
       if (labelEl && cfg) {
         labelEl.textContent = `${cfg.label} • ${cfg.width}×${cfg.height} px (.PNG)`;
+      }
+    }
+
+    /**
+     * FRAME TEMPLATE SELECTOR & DIRECT STUDIO TEMPLATES
+     */
+    function setFrameTemplate(templateKey) {
+      if (templateKey === 'custom-png' && !state.customFrameImg) {
+        triggerFrameUpload();
+        return;
+      }
+
+      if (templateKey === 'solid') {
+        state.activeProvidedTemplate = null;
+      }
+
+      state.frameTemplate = templateKey;
+
+      const clearBtn = document.getElementById('clearCanvaFrameBtn');
+      const downloadUploadedBtn = document.getElementById('downloadUploadedTemplateBtn');
+      if (clearBtn) {
+        if (state.customFrameImg && templateKey === 'custom-png') {
+          clearBtn.classList.remove('hidden');
+          if (downloadUploadedBtn && state.customFrameDataUrl) {
+            downloadUploadedBtn.classList.remove('hidden');
+          } else if (downloadUploadedBtn) {
+            downloadUploadedBtn.classList.add('hidden');
+          }
+        } else {
+          clearBtn.classList.add('hidden');
+          if (downloadUploadedBtn) downloadUploadedBtn.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.template-btn').forEach(btn => {
+        const isSelected = btn.dataset.template === templateKey && !state.activeProvidedTemplate;
+        const titleEl = btn.querySelector('.min-w-0 > div:first-child');
+        const subEl = btn.querySelector('.min-w-0 > div:last-child');
+        if (isSelected) {
+          btn.className = 'template-btn p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5';
+          if (titleEl) titleEl.className = 'text-xs font-extrabold text-white leading-tight';
+          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8] truncate';
+        } else {
+          btn.className = 'template-btn p-2.5 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
+          if (titleEl) titleEl.className = 'text-xs font-extrabold text-[#163059] leading-tight';
+          if (subEl) subEl.className = 'text-[10px] text-[#065093] font-semibold truncate';
+        }
+      });
+
+      syncStudioDirectTemplateCards();
+      renderStripCanvas(false);
+    }
+
+    function clearCustomFrame() {
+      state.customFrameImg = null;
+      state.customFrameDataUrl = null;
+      state.customFrameName = '';
+      state.activeProvidedTemplate = null;
+      document.getElementById('customFrameStatus').textContent = 'File PNG Transparan';
+      setFrameTemplate('solid');
+      showToast('Template frame dilepas. Kembali ke frame standar.', 'info');
+    }
+
+    function triggerFrameUpload() {
+      const input = document.getElementById('frameUploadInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('frameUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const normCanvas = document.createElement('canvas');
+          normCanvas.width = img.naturalWidth || 688;
+          normCanvas.height = img.naturalHeight || 2060;
+          const nCtx = normCanvas.getContext('2d');
+          nCtx.drawImage(img, 0, 0);
+          const purePngDataUrl = normCanvas.toDataURL('image/png');
+
+          const baseName = file.name.replace(/\.[^/.]+$/, '');
+          state.activeProvidedTemplate = null;
+          state.customFrameImg = img;
+          state.customFrameDataUrl = purePngDataUrl;
+          state.customFrameName = `${baseName}.png`;
+          document.getElementById('customFrameStatus').textContent = state.customFrameName;
+          setFrameTemplate('custom-png');
+          showToast('Template PNG Canva berhasil dipasang ke strip!', 'success');
+        };
+        img.onerror = () => {
+          showToast('Gagal memuat file template Canva. Pastikan format PNG/SVG valid.', 'error');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function syncStudioDirectTemplateCards() {
+      document.querySelectorAll('.studio-direct-card').forEach((card) => {
+        const isSelected = state.frameTemplate === 'custom-png' && state.activeProvidedTemplate === card.dataset.tplFile;
+        const titleEl = card.querySelector('.tpl-card-title');
+        const statusEl = card.querySelector('.tpl-card-status');
+        if (isSelected) {
+          card.className = 'studio-direct-card p-2 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5';
+          if (titleEl) titleEl.className = 'tpl-card-title text-[11px] font-extrabold text-white leading-tight truncate';
+          if (statusEl) {
+            statusEl.className = 'tpl-card-status text-[10px] font-bold text-[#A6DFEF] truncate';
+            statusEl.textContent = '✓ Sedang Dipakai';
+          }
+        } else {
+          card.className = 'studio-direct-card p-2 rounded-xl border border-[#6EC1DA] bg-[#A6DFEF]/75 hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
+          if (titleEl) titleEl.className = 'tpl-card-title text-[11px] font-extrabold text-[#163059] leading-tight truncate';
+          if (statusEl) {
+            statusEl.className = 'tpl-card-status text-[10px] font-semibold text-[#065093] truncate';
+            statusEl.textContent = card.dataset.defaultSub || 'Klik untuk pakai';
+          }
+        }
+      });
+    }
+
+    async function applyProvidedTemplate(tpl) {
+      if (!tpl || !tpl.file) return;
+
+      if (tpl.layout && LAYOUT_CONFIG[tpl.layout] && state.layout !== tpl.layout) {
+        setLayout(tpl.layout);
+      }
+
+      const normalizedFile = tpl.file.replace(/×/g, 'x');
+      const baseName = normalizedFile.replace(/\.[^/.]+$/, '');
+      const candidates = Array.from(new Set([
+        tpl.file,
+        normalizedFile,
+        `${baseName}.png`,
+        `${baseName}.PNG`,
+        `${baseName}.jpg`,
+        `${baseName}.JPG`
+      ]));
+
+      const tryLoadImage = (src) => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Load failed'));
+        img.src = src;
+      });
+
+      for (const candidate of candidates) {
+        try {
+          const loadedImg = await tryLoadImage(candidate);
+          state.activeProvidedTemplate = tpl.file;
+          state.customFrameImg = loadedImg;
+          state.customFrameName = `${baseName}.png`;
+
+          try {
+            const normCanvas = document.createElement('canvas');
+            normCanvas.width = loadedImg.naturalWidth || 688;
+            normCanvas.height = loadedImg.naturalHeight || 2060;
+            const nCtx = normCanvas.getContext('2d');
+            nCtx.drawImage(loadedImg, 0, 0);
+            state.customFrameDataUrl = normCanvas.toDataURL('image/png');
+          } catch (e) {
+            state.customFrameDataUrl = null;
+          }
+
+          document.getElementById('customFrameStatus').textContent = 'File PNG Transparan';
+          setFrameTemplate('custom-png');
+          showToast(`Template "${tpl.title}" langsung terpasang di strip!`, 'success');
+          return;
+        } catch (err) {
+          // Coba kandidat nama file berikutnya
+        }
+      }
+
+      showToast(`File "${tpl.file}" tidak ditemukan di folder web. Pastikan sudah ter-upload sejajar dengan index.html.`, 'error');
+    }
+
+    async function downloadProvidedTemplateFile(tpl) {
+      if (window.location.protocol === 'file:') {
+        const a = document.createElement('a');
+        a.href = tpl.file;
+        a.download = tpl.file;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`Mengunduh "${tpl.file}"... Pastikan file ada di folder yang sama.`, 'info');
+        return;
+      }
+
+      const normalizedFile = tpl.file.replace(/×/g, 'x');
+      const baseName = normalizedFile.replace(/\.[^/.]+$/, '');
+      const candidates = Array.from(new Set([
+        tpl.file,
+        normalizedFile,
+        `${baseName}.png`,
+        `${baseName}.PNG`,
+        `${baseName}.jpg`,
+        `${baseName}.JPG`,
+        `${tpl.file}.png`
+      ]));
+
+      for (const candidate of candidates) {
+        try {
+          const res = await fetch(candidate, {
+            cache: 'no-store',
+            headers: {
+              'Accept': 'image/png,image/*;q=0.8'
+            }
+          });
+          if (!res.ok) continue;
+
+          const contentType = (res.headers.get('content-type') || '').toLowerCase();
+          if (contentType.includes('text/html')) continue;
+
+          const blob = await res.blob();
+          if (blob.type && blob.type.includes('text/html')) continue;
+
+          const blobUrl = URL.createObjectURL(blob);
+          const loadedImg = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Invalid image'));
+            img.src = blobUrl;
+          });
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = loadedImg.naturalWidth || 688;
+          outCanvas.height = loadedImg.naturalHeight || 2060;
+          const outCtx = outCanvas.getContext('2d');
+          outCtx.drawImage(loadedImg, 0, 0);
+          URL.revokeObjectURL(blobUrl);
+
+          const purePngDataUrl = outCanvas.toDataURL('image/png');
+          const outputPngName = `${baseName}.png`;
+
+          triggerSafeDownload(
+            purePngDataUrl,
+            outputPngName,
+            `Template PNG murni "${tpl.title}" berhasil diunduh!`
+          );
+          return;
+        } catch (e) {
+          // Lanjut ke kandidat berikutnya
+        }
+      }
+
+      showToast(`File "${tpl.file}" belum terunggah di server (404). Pastikan upload 1 FOLDER penuh berisi index.html & file gambar.`, 'error');
+    }
+
+    function renderProvidedTemplates() {
+      const directBox = document.getElementById('studioDirectTemplatesBox');
+      const directGrid = document.getElementById('studioDirectTemplatesGrid');
+      const section = document.getElementById('providedTemplatesSection');
+      const list = document.getElementById('providedTemplatesList');
+
+      if (!PROVIDED_TEMPLATES.length) return;
+
+      // 1. Render Kartu Pilihan Langsung Pakai (1-Klik Tanpa Download)
+      if (directBox && directGrid) {
+        directBox.classList.remove('hidden');
+        directGrid.innerHTML = '';
+
+        PROVIDED_TEMPLATES.forEach((tpl) => {
+          const layoutInfo = LAYOUT_CONFIG[tpl.layout] ? LAYOUT_CONFIG[tpl.layout].label : (tpl.layout || 'Custom');
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.dataset.tplFile = tpl.file;
+          card.dataset.defaultSub = `${layoutInfo} • Klik pakai`;
+          card.className = 'studio-direct-card p-2 rounded-xl border border-[#6EC1DA] bg-[#A6DFEF]/75 hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
+          card.onclick = () => applyProvidedTemplate(tpl);
+
+          card.innerHTML = `
+            <div class="w-9 h-11 rounded-lg bg-[#065093] border border-[#6EC1DA] overflow-hidden flex items-center justify-center shrink-0">
+              <img src="${tpl.file}" alt="${tpl.title}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <i class="hidden ph-bold ph-image text-[#A6DFEF] text-base"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="tpl-card-title text-[11px] font-extrabold text-[#163059] leading-tight truncate">${tpl.title}</div>
+              <div class="tpl-card-status text-[10px] font-semibold text-[#065093] truncate">${layoutInfo} • Klik pakai</div>
+            </div>
+          `;
+          directGrid.appendChild(card);
+        });
+      }
+
+      // 2. Render Tombol Unduh Opsional di Bawah
+      if (section && list) {
+        section.classList.remove('hidden');
+        list.innerHTML = '';
+
+        PROVIDED_TEMPLATES.forEach((tpl) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-[#065093] hover:bg-[#043D73] text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm';
+          btn.innerHTML = `<i class="ph-bold ph-download-simple"></i><span>${tpl.title}</span>`;
+          btn.onclick = () => downloadProvidedTemplateFile(tpl);
+          list.appendChild(btn);
+        });
       }
     }
 
@@ -1814,104 +2042,14 @@
 
     function downloadUploadedTemplate() {
       if (!state.customFrameDataUrl) {
-        showToast('Belum ada file template kustom yang diunggah.', 'warning');
+        showToast('Belum ada file template kustom yang terpasang.', 'warning');
         return;
       }
       triggerSafeDownload(
         state.customFrameDataUrl,
         state.customFrameName || 'wavephotobooth-custom-template.png',
-        'File template kustom PNG berhasil diunduh!'
+        'File template PNG berhasil diunduh!'
       );
-    }
-
-    function renderProvidedTemplates() {
-      const section = document.getElementById('providedTemplatesSection');
-      const list = document.getElementById('providedTemplatesList');
-      if (!section || !list || !PROVIDED_TEMPLATES.length) return;
-
-      section.classList.remove('hidden');
-      list.innerHTML = '';
-
-      PROVIDED_TEMPLATES.forEach((tpl) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'px-2.5 py-1 rounded-lg bg-[#065093] hover:bg-[#043D73] text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm';
-        btn.innerHTML = `<i class="ph-bold ph-download-simple"></i><span>${tpl.title}</span>`;
-        btn.onclick = async () => {
-          if (window.location.protocol === 'file:') {
-            const a = document.createElement('a');
-            a.href = tpl.file;
-            a.download = tpl.file;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast(`Mengunduh "${tpl.file}"... Pastikan file ada di folder yang sama.`, 'info');
-            return;
-          }
-
-          const normalizedFile = tpl.file.replace(/×/g, 'x');
-          const baseName = normalizedFile.replace(/\.[^/.]+$/, '');
-          const candidates = Array.from(new Set([
-            tpl.file,
-            normalizedFile,
-            `${baseName}.png`,
-            `${baseName}.PNG`,
-            `${baseName}.jpg`,
-            `${baseName}.JPG`,
-            `${tpl.file}.png`
-          ]));
-
-          for (const candidate of candidates) {
-            try {
-              // Kirim header Accept: image/png agar Netlify Edge CDN tidak mengonversi PNG ke WebP
-              const res = await fetch(candidate, {
-                cache: 'no-store',
-                headers: {
-                  'Accept': 'image/png,image/*;q=0.8'
-                }
-              });
-              if (!res.ok) continue;
-
-              const contentType = (res.headers.get('content-type') || '').toLowerCase();
-              if (contentType.includes('text/html')) continue;
-
-              const blob = await res.blob();
-              if (blob.type && blob.type.includes('text/html')) continue;
-
-              const blobUrl = URL.createObjectURL(blob);
-              const loadedImg = await new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => resolve(img);
-                img.onerror = () => reject(new Error('Invalid image'));
-                img.src = blobUrl;
-              });
-
-              const outCanvas = document.createElement('canvas');
-              outCanvas.width = loadedImg.naturalWidth || 688;
-              outCanvas.height = loadedImg.naturalHeight || 2060;
-              const outCtx = outCanvas.getContext('2d');
-              outCtx.drawImage(loadedImg, 0, 0);
-              URL.revokeObjectURL(blobUrl);
-
-              // Ekspor ulang ke PNG murni dengan magic bytes 89 50 4E 47
-              const purePngDataUrl = outCanvas.toDataURL('image/png');
-              const outputPngName = `${baseName}.png`;
-
-              triggerSafeDownload(
-                purePngDataUrl,
-                outputPngName,
-                `Template PNG murni "${tpl.title}" berhasil diunduh!`
-              );
-              return;
-            } catch (e) {
-              // Lanjut ke kandidat berikutnya
-            }
-          }
-
-          showToast(`File "${tpl.file}" belum terunggah di server (404). Pastikan upload 1 FOLDER penuh berisi index.html & file gambar.`, 'error');
-        };
-        list.appendChild(btn);
-      });
     }
 
     /**
@@ -2268,7 +2406,6 @@
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
 
-      // Mouse wheel zoom directly over preview slot or active sticker
       canvas.addEventListener('wheel', (e) => {
         const pt = clientToCanvasPoint(e.clientX, e.clientY);
         const delta = e.deltaY < 0 ? 0.08 : -0.08;
@@ -2288,7 +2425,6 @@
         }
       }, { passive: false });
 
-      // Two-finger pinch-to-zoom on mobile touchscreens
       canvas.addEventListener('touchstart', (e) => {
         if (e.touches.length === 2) {
           const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -2435,6 +2571,7 @@
 
       canvas.width = width;
       canvas.height = height;
+      fitStripPreviewCanvas();
 
       const resBadge = document.getElementById('resolutionBadge');
       if (resBadge) {
@@ -2617,6 +2754,27 @@
       }
     }
 
+    /**
+     * FIT PREVIEW CANVAS PROPORTIONALLY INSIDE PREVIEW STAGE (NO CLIPPING)
+     */
+    function fitStripPreviewCanvas() {
+      const canvas = document.getElementById('stripCanvas');
+      const stage = document.getElementById('stripPreviewStage');
+      if (!canvas || !stage || !canvas.width || !canvas.height) return;
+
+      const availableWidth = stage.clientWidth;
+      if (availableWidth <= 0) return;
+
+      const maxPreviewHeight = window.innerWidth < 640 ? 380 : 440;
+      const scale = Math.min(availableWidth / canvas.width, maxPreviewHeight / canvas.height, 1);
+
+      const displayW = Math.floor(canvas.width * scale);
+      const displayH = Math.floor(canvas.height * scale);
+
+      canvas.style.width = `${displayW}px`;
+      canvas.style.height = `${displayH}px`;
+    }
+
     function downloadStrip() {
       const canvas = document.getElementById('stripCanvas');
       if (!canvas) return;
@@ -2643,6 +2801,13 @@
       syncPreviewEditorUI();
       initPreviewCanvasInteractions();
       renderStripCanvas(false);
+
+      const stage = document.getElementById('stripPreviewStage');
+      if (stage && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => fitStripPreviewCanvas());
+        ro.observe(stage);
+      }
+      window.addEventListener('resize', fitStripPreviewCanvas);
     });
   </script>
 </body>
