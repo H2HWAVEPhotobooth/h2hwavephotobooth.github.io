@@ -119,6 +119,7 @@
       background-image: radial-gradient(rgba(166, 223, 239, 0.16) 1px, transparent 1px);
       background-size: 24px 24px;
     }
+
     /* 1. TAMPILAN DEFAULT: MOBILE & TABLET (< 1024px) */
     .bg-responsive-wave {
       background-color: #163059;               /* Warna cadangan saat gambar dimuat */
@@ -139,8 +140,30 @@
       }
     }
   </style>
+  <script>
+    // Didefinisikan di <head> agar siap sebelum event onerror pada <img> header dijalankan
+    window.handleLogoFallback = function(imgEl) {
+      if (!imgEl) return;
+      const fallbacks = ['logo-wave.jpg', 'logo-wave.PNG', 'logo-wave.JPG', 'logo.png', 'logo.jpg'];
+      const tried = parseInt(imgEl.dataset.fallbackIdx || '0', 10);
+
+      if (tried < fallbacks.length) {
+        imgEl.dataset.fallbackIdx = String(tried + 1);
+        imgEl.src = fallbacks[tried];
+        return;
+      }
+
+      // Jika file logo lokal tidak ditemukan, tampilkan ikon SVG gelombang bawaan
+      imgEl.classList.add('hidden');
+      const fallbackSvg = imgEl.nextElementSibling;
+      if (fallbackSvg) {
+        fallbackSvg.classList.remove('hidden');
+      }
+    };
+  </script>
 </head>
-<body class="bg-responsive-wave text-[#163059] font-sans min-h-[100dvh] flex flex-col selection:bg-[#065093] selection:text-white">  
+<body class="bg-responsive-wave text-[#163059] font-sans min-h-[100dvh] flex flex-col selection:bg-[#065093] selection:text-white">
+
   <!-- Full-Screen White Flash Overlay (Direct Flash Effect) -->
   <div id="screenFlash" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
 
@@ -619,12 +642,133 @@
             <span class="w-2.5 h-2.5 rounded-full bg-[#065093]"></span>
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059]">Hasil Strip Real-Time</h3>
           </div>
-          <span id="resolutionBadge" class="text-[10px] font-mono font-bold text-white bg-[#163059] px-2.5 py-0.5 rounded-full">HD PNG</span>
+          <div class="flex items-center gap-1.5">
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-[#065093] bg-[#CBEFF8] border border-[#6EC1DA] px-2 py-0.5 rounded-full">
+              <i class="ph-bold ph-hand-grabbing"></i> Klik &amp; Geser di Preview
+            </span>
+            <span id="resolutionBadge" class="text-[10px] font-mono font-bold text-white bg-[#163059] px-2.5 py-0.5 rounded-full">HD PNG</span>
+          </div>
         </div>
 
         <!-- Canvas Preview Container (Ocean Blue #065093 matching reference) -->
-        <div class="w-full bg-[#065093] bg-studio-grid rounded-2xl p-4 sm:p-6 border-2 border-[#043D73] flex items-center justify-center overflow-hidden shadow-inner">
-          <canvas id="stripCanvas" class="max-h-[460px] w-auto h-auto rounded shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300"></canvas>
+        <div class="w-full bg-[#065093] bg-studio-grid rounded-2xl p-4 sm:p-6 border-2 border-[#043D73] flex flex-col items-center justify-center overflow-hidden shadow-inner relative">
+          <canvas id="stripCanvas" class="max-h-[460px] w-auto h-auto rounded shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-shadow duration-300 touch-none cursor-grab active:cursor-grabbing select-none"></canvas>
+          <p class="mt-2.5 text-[10px] font-medium text-[#CBEFF8]/90 text-center">
+            Sentuh / klik foto pada strip untuk menggeser posisi, zoom, putar, atau tempel stiker bebas.
+          </p>
+        </div>
+
+        <!-- Interactive Preview Editor Panel (Per-Pose Adjustment & Free Stickers) -->
+        <div class="mt-3.5 w-full bg-[#CBEFF8] border border-[#6EC1DA] rounded-2xl p-3 text-[#163059]">
+          <!-- Editor Mode Tabs -->
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#6EC1DA]/70">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="tabPreviewPhotoBtn" onclick="setPreviewEditorTab('photo')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm">
+                <i class="ph-bold ph-sliders-horizontal"></i>
+                <span>Edit Foto Pose</span>
+              </button>
+              <button type="button" id="tabPreviewStickerBtn" onclick="setPreviewEditorTab('sticker')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1">
+                <i class="ph-bold ph-sticker"></i>
+                <span>Stiker &amp; Teks Bebas</span>
+              </button>
+            </div>
+            <span id="previewEditingTargetBadge" class="text-[10px] font-mono font-bold text-[#065093]">Pose #1</span>
+          </div>
+
+          <!-- TAB 1: Per-Slot Photo Transform & Tone Controls -->
+          <div id="previewPhotoEditorPane" class="flex flex-col gap-2.5">
+            <!-- Quick Pose Slot Selector -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold text-[#163059]/80 shrink-0">Pilih Pose:</span>
+              <div id="previewSlotSelectorRow" class="flex flex-wrap items-center gap-1 justify-end"></div>
+            </div>
+
+            <!-- Zoom Control -->
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold w-16 shrink-0 flex items-center gap-1">
+                <i class="ph-bold ph-magnifying-glass-plus text-[#065093]"></i> Zoom
+              </span>
+              <button type="button" onclick="stepSelectedPhotoZoom(-0.1)" class="w-6 h-6 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white font-extrabold text-xs flex items-center justify-center transition">-</button>
+              <input type="range" id="previewZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateSelectedPhotoEdit('zoom', parseFloat(this.value))" class="flex-1 accent-[#065093] h-1.5 bg-[#A6DFEF] rounded-lg cursor-pointer" />
+              <button type="button" onclick="stepSelectedPhotoZoom(0.1)" class="w-6 h-6 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white font-extrabold text-xs flex items-center justify-center transition">+</button>
+              <span id="previewZoomVal" class="text-[10px] font-mono font-bold w-10 text-right text-[#065093]">100%</span>
+            </div>
+
+            <!-- Brightness & Contrast Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="flex items-center gap-1.5 bg-[#A6DFEF]/60 px-2 py-1.5 rounded-xl">
+                <i class="ph-bold ph-sun text-[#065093] text-xs shrink-0" title="Kecerahan"></i>
+                <span class="text-[10px] font-bold shrink-0">Cerah</span>
+                <input type="range" id="previewBrightnessRange" min="70" max="140" step="2" value="100" oninput="updateSelectedPhotoEdit('brightness', parseInt(this.value, 10))" class="flex-1 accent-[#065093] h-1.5 bg-white rounded-lg cursor-pointer min-w-0" />
+                <span id="previewBrightnessVal" class="text-[10px] font-mono font-bold w-8 text-right">100%</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-[#A6DFEF]/60 px-2 py-1.5 rounded-xl">
+                <i class="ph-bold ph-circle-half text-[#065093] text-xs shrink-0" title="Kontras"></i>
+                <span class="text-[10px] font-bold shrink-0">Kontras</span>
+                <input type="range" id="previewContrastRange" min="70" max="140" step="2" value="100" oninput="updateSelectedPhotoEdit('contrast', parseInt(this.value, 10))" class="flex-1 accent-[#065093] h-1.5 bg-white rounded-lg cursor-pointer min-w-0" />
+                <span id="previewContrastVal" class="text-[10px] font-mono font-bold w-8 text-right">100%</span>
+              </div>
+            </div>
+
+            <!-- Transform Action Buttons -->
+            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+              <button type="button" onclick="toggleSelectedPhotoFlip()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Cerminkan Foto Pose Ini">
+                <i class="ph-bold ph-flip-horizontal"></i>
+                <span>Flip</span>
+              </button>
+              <button type="button" onclick="rotateSelectedPhoto()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Putar 90 Derajat">
+                <i class="ph-bold ph-arrow-clockwise"></i>
+                <span>Putar</span>
+              </button>
+              <button type="button" onclick="swapSelectedPhotoWithNext()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Tukar Urutan dengan Pose Berikutnya">
+                <i class="ph-bold ph-arrows-left-right"></i>
+                <span>Tukar</span>
+              </button>
+              <button type="button" onclick="resetSelectedPhotoEdit()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-red-600 text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Kembalikan Posisi & Zoom Awal">
+                <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 2: Draggable Stickers & Custom Text Overlay -->
+          <div id="previewStickerEditorPane" class="hidden flex-col gap-2.5">
+            <!-- Emoji Sticker Palette -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="addCanvasSticker('💙', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Hati Biru">💙</button>
+              <button type="button" onclick="addCanvasSticker('🌊', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Ombak">🌊</button>
+              <button type="button" onclick="addCanvasSticker('🎂', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Kue Ulang Tahun">🎂</button>
+              <button type="button" onclick="addCanvasSticker('✨', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Sparkle">✨</button>
+              <button type="button" onclick="addCanvasSticker('🎀', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Pita">🎀</button>
+              <button type="button" onclick="addCanvasSticker('🦋', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Kupu-Kupu">🦋</button>
+              <button type="button" onclick="addCanvasSticker('⭐', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Bintang">⭐</button>
+              <button type="button" onclick="addCanvasSticker('🧸', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Beruang">🧸</button>
+            </div>
+
+            <!-- Add Custom Floating Text -->
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="customStickerTextInput" maxlength="22" placeholder="Ketik teks stiker (mis. HBD JUUN!)..." class="flex-1 bg-white/90 border border-[#6EC1DA] focus:border-[#065093] rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-[#163059] placeholder-[#163059]/50 focus:outline-none" />
+              <button type="button" onclick="addCustomTextSticker()" class="px-3 py-1.5 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-[11px] font-extrabold transition shrink-0">
+                + Teks
+              </button>
+            </div>
+
+            <!-- Selected Sticker Transform Controls -->
+            <div id="selectedStickerControls" class="hidden pt-1.5 border-t border-[#6EC1DA]/70 grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="updateSelectedSticker('scale', 0.15)" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+                <i class="ph-bold ph-plus"></i> Besar
+              </button>
+              <button type="button" onclick="updateSelectedSticker('scale', -0.15)" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+                <i class="ph-bold ph-minus"></i> Kecil
+              </button>
+              <button type="button" onclick="updateSelectedSticker('rotation', 15)" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+                <i class="ph-bold ph-arrow-clockwise"></i> Putar
+              </button>
+              <button type="button" onclick="deleteSelectedSticker()" class="py-1.5 px-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+                <i class="ph-bold ph-trash"></i> Hapus
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Download CTA -->
@@ -638,7 +782,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-[#065093]/50 bg-[#163059]/85 backdrop-blur-sm py-4 px-6 text-center text-xs text-[#A6DFEF]">
+  <footer class="border-t border-[#065093]/50 py-4 px-6 text-center text-xs text-[#A6DFEF]">
     WAVEPhotobooth — JUUN BDAY EDITION • by H2H WAVE ID x marmoyuu (100% Client-Side Privacy).
   </footer>
 
@@ -665,20 +809,31 @@
 
     /**
      * OPTIONAL HOSTED TEMPLATES LIST
-     * Jika Anda menaruh file template PNG/SVG di folder yang sama dengan index.html saat hosting,
-     * tambahkan daftar filenya di array di bawah ini agar pengunjung bisa langsung mengunduh atau memakainya:
-     * Contoh: { title: 'Template JUUN (1×4)', file: 'template-juun-1x4.png', layout: '1x4' }
      */
     const PROVIDED_TEMPLATES = [
-       { title: 'Template JUUN BDAY (1×4)', file: 'templatejuun1x4.png', layout: '1x4' },
-       { title: 'Template JUUN BDAY (1×1)', file: 'templatejuun1x1.png', layout: '1x4' },
-       { title: 'Template JUUN BDAY (2x2)', file: 'templatejuun2x2.png', layout: '2x2' },
-       { title: 'Template JUUN BDAY (2x3)', file: 'templatejuun2x3.png', layout: '2x3' }
+      { title: 'Template JUUN BDAY (1x4)', file: 'templatejuun1x4.png', layout: '1x4' },
+      { title: 'Template JUUN BDAY (1x1)', file: 'templatejuun1x1.png', layout: '1x1' },
+      { title: 'Template JUUN BDAY (2x2)', file: 'templatejuun2x2.png', layout: '2x2' },
+      { title: 'Template JUUN BDAY (2x3)', file: 'templatejuun2x3.png', layout: '2x3' }
+
+
     ];
 
     /**
      * APPLICATION STATE
      */
+    function createDefaultPhotoEdit() {
+      return {
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        flipX: false,
+        rotation: 0,
+        brightness: 100,
+        contrast: 100
+      };
+    }
+
     const state = {
       stream: null,
       isMirrored: true,
@@ -687,6 +842,18 @@
       layout: '1x4',
       filter: 'direct-flash',
       photos: [null, null, null, null, null, null],
+      photoEdits: [
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit()
+      ],
+      selectedSlot: 0,
+      previewEditorTab: 'photo', // 'photo' | 'sticker'
+      canvasStickers: [],
+      selectedStickerId: null,
       isCapturing: false,
       retakeIndex: null,
       frameTemplate: 'solid', // 'solid' | 'custom-png'
@@ -742,7 +909,6 @@
         ensureAudioContext();
         if (!audioCtx) return;
 
-        // Crisp dual-click camera shutter synthesis
         const now = audioCtx.currentTime;
         const bufferSize = audioCtx.sampleRate * 0.08;
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
@@ -982,7 +1148,7 @@
     function triggerFlash() {
       const flash = document.getElementById('screenFlash');
       flash.classList.remove('animate-flash');
-      void flash.offsetWidth; // Force reflow
+      void flash.offsetWidth;
       flash.classList.add('animate-flash');
     }
 
@@ -1028,7 +1194,6 @@
       offCanvas.height = targetH;
       const ctx = offCanvas.getContext('2d');
 
-      // Calculate center crop for 4:3 aspect ratio
       const vw = video.videoWidth;
       const vh = video.videoHeight;
       const targetRatio = targetW / targetH;
@@ -1055,9 +1220,12 @@
       playShutterSound();
 
       state.photos[slotIndex] = offCanvas.toDataURL('image/jpeg', 0.95);
+      state.photoEdits[slotIndex] = createDefaultPhotoEdit();
+      state.selectedSlot = slotIndex;
       updateSlotUI();
       updateShutterButtonUI();
-      renderStripCanvas();
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
       return true;
     }
 
@@ -1075,7 +1243,6 @@
       shutterBtn.classList.add('opacity-70', 'cursor-not-allowed');
 
       try {
-        // Single-slot retake mode
         if (state.retakeIndex !== null) {
           const targetIdx = state.retakeIndex;
           await runCountdown(state.timerSeconds, `Pose Ulang #${targetIdx + 1}`);
@@ -1085,17 +1252,16 @@
           return;
         }
 
-        // Full or remaining multi-pose session
         const totalNeeded = LAYOUT_CONFIG[state.layout].count;
         const currentFilled = state.photos.slice(0, totalNeeded).filter(Boolean).length;
 
-        // If all slots already filled, start fresh from slot #1
         if (currentFilled >= totalNeeded) {
           for (let i = 0; i < totalNeeded; i++) {
             state.photos[i] = null;
+            state.photoEdits[i] = createDefaultPhotoEdit();
           }
           updateSlotUI();
-          renderStripCanvas();
+          renderStripCanvas(false);
         }
 
         for (let i = 0; i < totalNeeded; i++) {
@@ -1143,10 +1309,20 @@
     function resetAllPhotos() {
       if (state.isCapturing) return;
       state.photos = [null, null, null, null, null, null];
+      state.photoEdits = [
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit(),
+        createDefaultPhotoEdit()
+      ];
+      state.selectedSlot = 0;
       cancelRetake();
       updateSlotUI();
       updateShutterButtonUI();
-      renderStripCanvas();
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
       showToast('Semua slot foto telah dikosongkan.', 'info');
     }
 
@@ -1222,16 +1398,17 @@
       files.slice(0, totalSlots).forEach((file, idx) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
-          // Find next empty slot or overwrite sequentially from 0
           let targetIdx = state.photos.slice(0, totalSlots).findIndex(p => !p);
           if (targetIdx === -1) targetIdx = idx % totalSlots;
           state.photos[targetIdx] = ev.target.result;
+          state.photoEdits[targetIdx] = createDefaultPhotoEdit();
           loaded += 1;
 
           if (loaded === Math.min(files.length, totalSlots)) {
             updateSlotUI();
             updateShutterButtonUI();
-            renderStripCanvas();
+            syncPreviewEditorUI();
+            renderStripCanvas(false);
             showToast(`${loaded} foto berhasil diunggah ke strip!`, 'success');
           }
         };
@@ -1255,20 +1432,17 @@
         c.height = 720;
         const ctx = c.getContext('2d');
 
-        // Studio backdrop gradient
         const grad = ctx.createLinearGradient(0, 0, 960, 720);
         grad.addColorStop(0, pal.bg1);
         grad.addColorStop(1, pal.bg2);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 960, 720);
 
-        // Soft studio spotlight ring
         ctx.beginPath();
         ctx.arc(480, 350, 230, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.fill();
 
-        // Stylized portrait silhouette
         ctx.fillStyle = pal.accent;
         ctx.beginPath();
         ctx.arc(480, 285, 86, 0, Math.PI * 2);
@@ -1278,19 +1452,20 @@
         ctx.ellipse(480, 520, 165, 130, 0, Math.PI, Math.PI * 2);
         ctx.fill();
 
-        // Studio tag
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 28px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillText(pal.label, 480, 645);
 
         state.photos[idx] = c.toDataURL('image/png');
+        state.photoEdits[idx] = createDefaultPhotoEdit();
       });
 
       cancelRetake();
       updateSlotUI();
       updateShutterButtonUI();
-      renderStripCanvas();
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
       showToast('Foto sampel studio berhasil dimuat!', 'success');
     }
 
@@ -1321,9 +1496,13 @@
       });
 
       cancelRetake();
+      if (state.selectedSlot >= cfg.count) {
+        state.selectedSlot = 0;
+      }
       updateSlotUI();
       updateShutterButtonUI();
-      renderStripCanvas();
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
     }
 
     function setFilter(filterKey) {
@@ -1333,18 +1512,15 @@
 
       document.getElementById('activeFilterLabel').textContent = cfg.label;
 
-      // Update live video CSS filter
       const video = document.getElementById('videoElement');
       Object.values(FILTER_CONFIG).forEach(f => {
         if (f.cssClass) video.classList.remove(f.cssClass);
       });
       video.classList.add(cfg.cssClass);
 
-      // Subtle cool cobalt tint in live preview
       const tint = document.getElementById('liveTintOverlay');
       tint.style.opacity = filterKey === 'cool-cobalt' ? '0.28' : '0';
 
-      // Update filter button styling
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const isSelected = btn.dataset.filter === filterKey;
         const titleEl = btn.querySelector('div:first-child');
@@ -1361,7 +1537,7 @@
       });
 
       updateSlotUI();
-      renderStripCanvas();
+      renderStripCanvas(false);
     }
 
     function setFrameTemplate(templateKey) {
@@ -1399,7 +1575,7 @@
         }
       });
 
-      renderStripCanvas();
+      renderStripCanvas(false);
     }
 
     function clearCustomFrame() {
@@ -1425,19 +1601,21 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          // Pastikan frame yang diunggah selalu dinormalisasi menjadi PNG murni (image/png)
-          const purePngDataUrl = convertImageElementToPurePNG(img);
-          const purePngName = file.name.replace(/\.[^/.]+$/, '') + '.png';
-          const purePngImg = new Image();
-          purePngImg.onload = () => {
-            state.customFrameImg = purePngImg;
-            state.customFrameDataUrl = purePngDataUrl;
-            state.customFrameName = purePngName;
-            document.getElementById('customFrameStatus').textContent = purePngName;
-            setFrameTemplate('custom-png');
-            showToast('Template PNG Canva berhasil dipasang ke strip!', 'success');
-          };
-          purePngImg.src = purePngDataUrl;
+          // Normalisasi ke PNG murni agar tidak pernah tersimpan/terunduh sebagai WebP
+          const normCanvas = document.createElement('canvas');
+          normCanvas.width = img.naturalWidth || 688;
+          normCanvas.height = img.naturalHeight || 2060;
+          const nCtx = normCanvas.getContext('2d');
+          nCtx.drawImage(img, 0, 0);
+          const purePngDataUrl = normCanvas.toDataURL('image/png');
+
+          const baseName = file.name.replace(/\.[^/.]+$/, '');
+          state.customFrameImg = img;
+          state.customFrameDataUrl = purePngDataUrl;
+          state.customFrameName = `${baseName}.png`;
+          document.getElementById('customFrameStatus').textContent = state.customFrameName;
+          setFrameTemplate('custom-png');
+          showToast('Template PNG Canva berhasil dipasang ke strip!', 'success');
         };
         img.onerror = () => {
           showToast('Gagal memuat file template Canva. Pastikan format PNG/SVG valid.', 'error');
@@ -1446,6 +1624,44 @@
       };
       reader.readAsDataURL(file);
     });
+
+    function setFrameColor(hex) {
+      state.frameColor = hex;
+      const picker = document.getElementById('customColorPicker');
+      if (picker && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        picker.value = hex;
+      }
+
+      document.querySelectorAll('.color-swatch').forEach(btn => {
+        if (btn.dataset.color.toUpperCase() === hex.toUpperCase()) {
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-offset-[#A6DFEF]', 'ring-[#163059]', 'scale-105');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-2', 'ring-offset-[#A6DFEF]', 'ring-[#163059]', 'scale-105');
+        }
+      });
+
+      renderStripCanvas(false);
+    }
+
+    function updateFooterText(val) {
+      state.footerText = val;
+      renderStripCanvas(false);
+    }
+
+    function toggleDate() {
+      state.showDate = !state.showDate;
+      const btn = document.getElementById('dateToggleBtn');
+      const text = document.getElementById('dateToggleText');
+      if (state.showDate) {
+        btn.className = 'w-full py-2 px-3 rounded-xl bg-[#065093] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm';
+        text.textContent = 'Tanggal: ON';
+      } else {
+        btn.className = 'w-full py-2 px-3 rounded-xl bg-[#CBEFF8] border border-[#6EC1DA] text-[#163059] text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        text.textContent = 'Tanggal: OFF';
+      }
+      renderStripCanvas(false);
+    }
+
     function setSticker(stickerKey) {
       state.sticker = stickerKey;
       document.querySelectorAll('.sticker-btn').forEach(btn => {
@@ -1456,92 +1672,17 @@
           btn.className = 'sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition';
         }
       });
-      renderStripCanvas();
+      renderStripCanvas(false);
     }
 
     /**
-     * STANDARD TRANSPARENT PNG TEMPLATE GENERATOR & DOWNLOADS
+     * STANDARD TRANSPARENT PNG TEMPLATE GENERATOR & PURE-PNG DOWNLOADS
      */
     function updateActiveTemplateDimLabel() {
       const cfg = LAYOUT_CONFIG[state.layout];
       const labelEl = document.getElementById('activeTemplateDimLabel');
       if (labelEl && cfg) {
         labelEl.textContent = `${cfg.label} • ${cfg.width}×${cfg.height} px (.PNG)`;
-      }
-    }
-
-    function convertImageElementToPurePNG(img) {
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth || img.width;
-      c.height = img.naturalHeight || img.height;
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0);
-      return c.toDataURL('image/png');
-    }
-
-    function dataUrlToPngBlob(pngDataUrl) {
-      const parts = pngDataUrl.split(',');
-      const byteString = atob(parts[1]);
-      const ab = new ArrayBuffer(byteString.length);
-      const ia = new Uint8Array(ab);
-      for (let i = 0; i < byteString.length; i++) {
-        ia[i] = byteString.charCodeAt(i);
-      }
-      return new Blob([ab], { type: 'image/png' });
-    }
-
-    function ensurePurePngDataUrl(dataUrl) {
-      return new Promise((resolve, reject) => {
-        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,')) {
-          resolve(dataUrl);
-          return;
-        }
-        const img = new Image();
-        img.onload = () => {
-          try {
-            resolve(convertImageElementToPurePNG(img));
-          } catch (err) {
-            reject(err);
-          }
-        };
-        img.onerror = () => reject(new Error('Gagal mengonversi gambar ke PNG murni'));
-        img.src = dataUrl;
-      });
-    }
-
-    async function triggerSafeDownload(dataUrl, fileName, successMessage) {
-      try {
-        const purePngDataUrl = await ensurePurePngDataUrl(dataUrl);
-        const pureFileName = (fileName || 'wavephotobooth.png').replace(/\.[^/.]+$/, '') + '.png';
-        const pngBlob = dataUrlToPngBlob(purePngDataUrl);
-        const blobUrl = URL.createObjectURL(pngBlob);
-
-        const link = document.createElement('a');
-        link.href = blobUrl;
-        link.download = pureFileName;
-        link.type = 'image/png';
-        link.rel = 'noopener';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-
-        // Jika dibuka di dalam iframe pratinjau yang memblokir atribut download, tampilkan modal simpan gambar
-        let isSandboxedIframe = false;
-        try {
-          isSandboxedIframe = window.self !== window.top;
-        } catch (e) {
-          isSandboxedIframe = true;
-        }
-
-        if (isSandboxedIframe) {
-          openFallbackModal(purePngDataUrl, pureFileName);
-        } else {
-          showToast(successMessage, 'success');
-        }
-      } catch (err) {
-        showToast('Gagal menyiapkan file PNG murni untuk diunduh.', 'error');
       }
     }
 
@@ -1559,32 +1700,25 @@
       tplCanvas.height = height;
       const ctx = tplCanvas.getContext('2d');
 
-      // 1. Warna dasar bingkai Ocean Blue
       ctx.fillStyle = '#065093';
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Garis bingkai tipis di tepi dalam
       ctx.strokeStyle = '#A6DFEF';
       ctx.lineWidth = 3;
       ctx.strokeRect(14, 14, width - 28, height - 28);
 
-      // 3. Lubangi area slot foto agar transparan (siap diedit di Canva / diunggah ulang)
       for (let i = 0; i < count; i++) {
         const r = Math.floor(i / cols);
         const c = i % cols;
         const x = outerPad + c * (photoW + gap);
         const y = topOffset + r * (photoH + gap);
 
-        // Bingkai tepi luar lubang slot
         ctx.strokeStyle = '#A6DFEF';
         ctx.lineWidth = 4;
         ctx.strokeRect(x - 2, y - 2, photoW + 4, photoH + 4);
-
-        // Hapus isi kotak menjadi transparan penuh (alpha = 0)
         ctx.clearRect(x, y, photoW, photoH);
       }
 
-      // 4. Dekorasi bintang & teks footer standar
       const lastSlotBottom = topOffset + rows * photoH + (rows - 1) * gap;
       drawStar(ctx, 38, 66, 18, 6, '#FFFFFF');
       drawStar(ctx, width - 38, lastSlotBottom + 4, 18, 6, '#FFFFFF');
@@ -1601,6 +1735,47 @@
       ctx.restore();
 
       return tplCanvas;
+    }
+
+    function dataUrlToPurePngBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const byteString = atob(parts[1]);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      return new Blob([ab], { type: 'image/png' });
+    }
+
+    function triggerSafeDownload(dataUrl, fileName, successMessage) {
+      const pngFileName = fileName.replace(/\.[^/.]+$/, '') + '.png';
+      const pngBlob = dataUrlToPurePngBlob(dataUrl);
+      const objectUrl = URL.createObjectURL(pngBlob);
+
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = pngFileName;
+      link.type = 'image/png';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+
+      let isSandboxedIframe = false;
+      try {
+        isSandboxedIframe = window.self !== window.top;
+      } catch (e) {
+        isSandboxedIframe = true;
+      }
+
+      if (isSandboxedIframe) {
+        openFallbackModal(dataUrl, pngFileName);
+      } else {
+        showToast(successMessage, 'success');
+      }
     }
 
     function openFallbackModal(dataUrl, fileName) {
@@ -1645,7 +1820,7 @@
       triggerSafeDownload(
         state.customFrameDataUrl,
         state.customFrameName || 'wavephotobooth-custom-template.png',
-        'File template kustom berhasil diunduh!'
+        'File template kustom PNG berhasil diunduh!'
       );
     }
 
@@ -1663,75 +1838,69 @@
         btn.className = 'px-2.5 py-1 rounded-lg bg-[#065093] hover:bg-[#043D73] text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm';
         btn.innerHTML = `<i class="ph-bold ph-download-simple"></i><span>${tpl.title}</span>`;
         btn.onclick = async () => {
-          const normalizedFile = tpl.file.replace(/\u00d7/g, 'x');
-          const pureDownloadName = normalizedFile.replace(/\.[^/.]+$/, '') + '.png';
-
-          // 1. Jika dibuka lokal lewat file:/// (Chrome memblokir fetch lokal), gunakan unduhan langsung
           if (window.location.protocol === 'file:') {
             const a = document.createElement('a');
-            a.href = normalizedFile;
-            a.download = pureDownloadName;
+            a.href = tpl.file;
+            a.download = tpl.file;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            showToast(`Mengunduh "${pureDownloadName}"... Pastikan file ada di folder yang sama.`, 'info');
+            showToast(`Mengunduh "${tpl.file}"... Pastikan file ada di folder yang sama.`, 'info');
             return;
           }
 
-          // 2. Jika sudah online di Netlify (http/https), paksa Accept: image/png & konversi ulang via Canvas ke PNG murni
+          const normalizedFile = tpl.file.replace(/×/g, 'x');
           const baseName = normalizedFile.replace(/\.[^/.]+$/, '');
           const candidates = Array.from(new Set([
-            normalizedFile,
             tpl.file,
+            normalizedFile,
             `${baseName}.png`,
-            `${baseName}.jpg`,
-            `${baseName}.jpeg`,
             `${baseName}.PNG`,
+            `${baseName}.jpg`,
             `${baseName}.JPG`,
-            `${normalizedFile}.png`,
             `${tpl.file}.png`
           ]));
 
           for (const candidate of candidates) {
             try {
+              // Kirim header Accept: image/png agar Netlify Edge CDN tidak mengonversi PNG ke WebP
               const res = await fetch(candidate, {
                 cache: 'no-store',
-                headers: { 'Accept': 'image/png' }
+                headers: {
+                  'Accept': 'image/png,image/*;q=0.8'
+                }
               });
               if (!res.ok) continue;
 
-              // Tolak jika server Netlify mengembalikan halaman HTML SPA fallback
               const contentType = (res.headers.get('content-type') || '').toLowerCase();
               if (contentType.includes('text/html')) continue;
 
               const blob = await res.blob();
-              if (blob.type && blob.type.toLowerCase().includes('text/html')) continue;
+              if (blob.type && blob.type.includes('text/html')) continue;
 
-              // Decode gambar (meskipun Netlify CDN mengirim WebP) lalu encode ulang menjadi PNG murni
-              const tempUrl = URL.createObjectURL(blob);
-              const purePngDataUrl = await new Promise((resolve, reject) => {
+              const blobUrl = URL.createObjectURL(blob);
+              const loadedImg = await new Promise((resolve, reject) => {
                 const img = new Image();
-                img.onload = () => {
-                  try {
-                    const pngUrl = convertImageElementToPurePNG(img);
-                    URL.revokeObjectURL(tempUrl);
-                    resolve(pngUrl);
-                  } catch (err) {
-                    URL.revokeObjectURL(tempUrl);
-                    reject(err);
-                  }
-                };
-                img.onerror = () => {
-                  URL.revokeObjectURL(tempUrl);
-                  reject(new Error('Bukan file gambar valid'));
-                };
-                img.src = tempUrl;
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Invalid image'));
+                img.src = blobUrl;
               });
 
-              await triggerSafeDownload(
+              const outCanvas = document.createElement('canvas');
+              outCanvas.width = loadedImg.naturalWidth || 688;
+              outCanvas.height = loadedImg.naturalHeight || 2060;
+              const outCtx = outCanvas.getContext('2d');
+              outCtx.drawImage(loadedImg, 0, 0);
+              URL.revokeObjectURL(blobUrl);
+
+              // Ekspor ulang ke PNG murni dengan magic bytes 89 50 4E 47
+              const purePngDataUrl = outCanvas.toDataURL('image/png');
+              const outputPngName = `${baseName}.png`;
+
+              triggerSafeDownload(
                 purePngDataUrl,
-                pureDownloadName,
-                `Template "${pureDownloadName}" (PNG Murni) berhasil diunduh!`
+                outputPngName,
+                `Template PNG murni "${tpl.title}" berhasil diunduh!`
               );
               return;
             } catch (e) {
@@ -1739,46 +1908,471 @@
             }
           }
 
-          showToast(`File "${normalizedFile}" belum terunggah di server (404). Pastikan upload 1 FOLDER penuh berisi index.html & file gambar.`, 'error');
+          showToast(`File "${tpl.file}" belum terunggah di server (404). Pastikan upload 1 FOLDER penuh berisi index.html & file gambar.`, 'error');
         };
         list.appendChild(btn);
       });
     }
 
     /**
-     * HEADER LOGO FALLBACK HANDLER
+     * INTERACTIVE PREVIEW EDITOR (PAN, ZOOM, FLIP, ROTATE, SWAP & FREE STICKERS)
      */
-    function handleLogoFallback(imgEl) {
-      if (!imgEl) return;
-      const fallbacks = ['logo-wave.jpg', 'logo-wave.PNG', 'logo-wave.JPG', 'logo.png', 'logo.jpg'];
-      const tried = parseInt(imgEl.dataset.fallbackIdx || '0', 10);
+    function getSlotRects(layoutKey = state.layout) {
+      const cfg = LAYOUT_CONFIG[layoutKey] || LAYOUT_CONFIG['1x4'];
+      const { cols, count } = cfg;
+      const photoW = layoutKey === '1x1' ? 840 : 600;
+      const photoH = layoutKey === '1x1' ? 630 : 450;
+      const outerPad = 44;
+      const topOffset = 60;
+      const gap = 24;
+      const rects = [];
 
-      if (tried < fallbacks.length) {
-        imgEl.dataset.fallbackIdx = String(tried + 1);
-        imgEl.src = fallbacks[tried];
+      for (let i = 0; i < count; i++) {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        rects.push({
+          index: i,
+          x: outerPad + c * (photoW + gap),
+          y: topOffset + r * (photoH + gap),
+          w: photoW,
+          h: photoH
+        });
+      }
+      return rects;
+    }
+
+    function setPreviewEditorTab(tab) {
+      state.previewEditorTab = tab;
+      if (tab === 'photo') {
+        state.selectedStickerId = null;
+      }
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+    }
+
+    function selectPreviewSlot(index) {
+      const maxSlots = LAYOUT_CONFIG[state.layout].count;
+      state.selectedSlot = Math.max(0, Math.min(index, maxSlots - 1));
+      state.selectedStickerId = null;
+      state.previewEditorTab = 'photo';
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+    }
+
+    function updateSelectedPhotoEdit(prop, value) {
+      const idx = state.selectedSlot;
+      if (idx === null || !state.photoEdits[idx]) return;
+      state.photoEdits[idx][prop] = value;
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+    }
+
+    function stepSelectedPhotoZoom(delta) {
+      const idx = state.selectedSlot;
+      if (idx === null || !state.photoEdits[idx]) return;
+      const nextZoom = Math.min(2.5, Math.max(1, +(state.photoEdits[idx].zoom + delta).toFixed(2)));
+      state.photoEdits[idx].zoom = nextZoom;
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+    }
+
+    function toggleSelectedPhotoFlip() {
+      const idx = state.selectedSlot;
+      if (idx === null || !state.photoEdits[idx]) return;
+      state.photoEdits[idx].flipX = !state.photoEdits[idx].flipX;
+      renderStripCanvas(false);
+    }
+
+    function rotateSelectedPhoto() {
+      const idx = state.selectedSlot;
+      if (idx === null || !state.photoEdits[idx]) return;
+      state.photoEdits[idx].rotation = (state.photoEdits[idx].rotation + 90) % 360;
+      renderStripCanvas(false);
+    }
+
+    function swapSelectedPhotoWithNext() {
+      const maxSlots = LAYOUT_CONFIG[state.layout].count;
+      if (maxSlots <= 1) {
+        showToast('Tata letak 1×1 hanya memiliki 1 slot foto.', 'info');
         return;
       }
+      const curr = state.selectedSlot;
+      const next = (curr + 1) % maxSlots;
 
-      // Jika semua file logo lokal tidak ditemukan, tampilkan ikon SVG gelombang bawaan
-      imgEl.classList.add('hidden');
-      const fallbackSvg = imgEl.nextElementSibling;
-      if (fallbackSvg) {
-        fallbackSvg.classList.remove('hidden');
+      const tempPhoto = state.photos[curr];
+      state.photos[curr] = state.photos[next];
+      state.photos[next] = tempPhoto;
+
+      const tempEdit = state.photoEdits[curr];
+      state.photoEdits[curr] = state.photoEdits[next];
+      state.photoEdits[next] = tempEdit;
+
+      state.selectedSlot = next;
+      updateSlotUI();
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+      showToast(`Posisi Pose #${curr + 1} ditukar dengan Pose #${next + 1}.`, 'success');
+    }
+
+    function resetSelectedPhotoEdit() {
+      const idx = state.selectedSlot;
+      if (idx === null) return;
+      state.photoEdits[idx] = createDefaultPhotoEdit();
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+      showToast(`Pengaturan Pose #${idx + 1} direset ke awal.`, 'info');
+    }
+
+    function addCanvasSticker(content, type = 'emoji') {
+      const cfg = LAYOUT_CONFIG[state.layout] || LAYOUT_CONFIG['1x4'];
+      const newSticker = {
+        id: 'stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type,
+        content,
+        x: Math.round(cfg.width / 2),
+        y: Math.round(cfg.height / 2),
+        scale: 1,
+        rotation: 0
+      };
+      state.canvasStickers.push(newSticker);
+      state.selectedStickerId = newSticker.id;
+      state.previewEditorTab = 'sticker';
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+    }
+
+    function addCustomTextSticker() {
+      const input = document.getElementById('customStickerTextInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) {
+        showToast('Ketik teks terlebih dahulu sebelum menambahkan.', 'warning');
+        return;
+      }
+      addCanvasSticker(text, 'text');
+      input.value = '';
+    }
+
+    function updateSelectedSticker(prop, delta) {
+      if (!state.selectedStickerId) return;
+      const stk = state.canvasStickers.find(s => s.id === state.selectedStickerId);
+      if (!stk) return;
+      if (prop === 'scale') {
+        stk.scale = Math.min(3.0, Math.max(0.4, +(stk.scale + delta).toFixed(2)));
+      } else if (prop === 'rotation') {
+        stk.rotation = (stk.rotation + delta) % 360;
+      }
+      renderStripCanvas(false);
+    }
+
+    function deleteSelectedSticker() {
+      if (!state.selectedStickerId) return;
+      state.canvasStickers = state.canvasStickers.filter(s => s.id !== state.selectedStickerId);
+      state.selectedStickerId = state.canvasStickers.length
+        ? state.canvasStickers[state.canvasStickers.length - 1].id
+        : null;
+      syncPreviewEditorUI();
+      renderStripCanvas(false);
+    }
+
+    function syncPreviewEditorUI() {
+      const tabPhotoBtn = document.getElementById('tabPreviewPhotoBtn');
+      const tabStickerBtn = document.getElementById('tabPreviewStickerBtn');
+      const photoPane = document.getElementById('previewPhotoEditorPane');
+      const stickerPane = document.getElementById('previewStickerEditorPane');
+      const badge = document.getElementById('previewEditingTargetBadge');
+      const stickerControls = document.getElementById('selectedStickerControls');
+
+      if (!tabPhotoBtn || !tabStickerBtn || !photoPane || !stickerPane) return;
+
+      if (state.previewEditorTab === 'sticker') {
+        tabStickerBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm';
+        tabPhotoBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1';
+        photoPane.classList.add('hidden');
+        stickerPane.classList.remove('hidden');
+        stickerPane.classList.add('flex');
+        if (badge) {
+          badge.textContent = state.selectedStickerId ? 'Stiker Aktif' : `${state.canvasStickers.length} Stiker`;
+        }
+        if (stickerControls) {
+          if (state.selectedStickerId) {
+            stickerControls.classList.remove('hidden');
+          } else {
+            stickerControls.classList.add('hidden');
+          }
+        }
+      } else {
+        tabPhotoBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm';
+        tabStickerBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1';
+        stickerPane.classList.add('hidden');
+        stickerPane.classList.remove('flex');
+        photoPane.classList.remove('hidden');
+
+        const maxSlots = LAYOUT_CONFIG[state.layout].count;
+        const slotRow = document.getElementById('previewSlotSelectorRow');
+        if (slotRow) {
+          slotRow.innerHTML = '';
+          for (let i = 0; i < maxSlots; i++) {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.textContent = `#${i + 1}`;
+            pill.onclick = () => selectPreviewSlot(i);
+            pill.className = i === state.selectedSlot
+              ? 'px-2 py-0.5 rounded-lg bg-[#065093] text-white font-mono text-[10px] font-extrabold shadow-sm'
+              : 'px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#8FD3E8] text-[#163059] font-mono text-[10px] font-bold';
+            slotRow.appendChild(pill);
+          }
+        }
+
+        const edit = state.photoEdits[state.selectedSlot] || createDefaultPhotoEdit();
+        if (badge) badge.textContent = `Pose #${state.selectedSlot + 1}`;
+
+        const zoomRange = document.getElementById('previewZoomRange');
+        const zoomVal = document.getElementById('previewZoomVal');
+        if (zoomRange) zoomRange.value = edit.zoom;
+        if (zoomVal) zoomVal.textContent = `${Math.round(edit.zoom * 100)}%`;
+
+        const brightRange = document.getElementById('previewBrightnessRange');
+        const brightVal = document.getElementById('previewBrightnessVal');
+        if (brightRange) brightRange.value = edit.brightness;
+        if (brightVal) brightVal.textContent = `${edit.brightness}%`;
+
+        const contrastRange = document.getElementById('previewContrastRange');
+        const contrastVal = document.getElementById('previewContrastVal');
+        if (contrastRange) contrastRange.value = edit.contrast;
+        if (contrastVal) contrastVal.textContent = `${edit.contrast}%`;
       }
     }
 
+    function getStickerHitBounds(ctx, stk) {
+      if (stk.type === 'text') {
+        const fontSize = Math.round(36 * stk.scale);
+        ctx.save();
+        ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+        const textW = Math.max(80, ctx.measureText(stk.content).width + 32);
+        ctx.restore();
+        const boxH = fontSize + 24;
+        return { halfW: textW / 2, halfH: boxH / 2 };
+      }
+      const radius = 48 * stk.scale;
+      return { halfW: radius, halfH: radius };
+    }
+
+    function initPreviewCanvasInteractions() {
+      const canvas = document.getElementById('stripCanvas');
+      if (!canvas) return;
+
+      let dragMode = null; // 'photo' | 'sticker'
+      let lastClientX = 0;
+      let lastClientY = 0;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+
+      function clientToCanvasPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / (rect.width || 1);
+        const scaleY = canvas.height / (rect.height || 1);
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY,
+          scaleX,
+          scaleY
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        const pt = clientToCanvasPoint(e.clientX, e.clientY);
+        const ctx = canvas.getContext('2d');
+
+        // 1. Check hit on user-placed stickers (top-most first)
+        for (let i = state.canvasStickers.length - 1; i >= 0; i--) {
+          const stk = state.canvasStickers[i];
+          const bounds = getStickerHitBounds(ctx, stk);
+          if (Math.abs(pt.x - stk.x) <= bounds.halfW && Math.abs(pt.y - stk.y) <= bounds.halfH) {
+            state.selectedStickerId = stk.id;
+            state.previewEditorTab = 'sticker';
+            dragMode = 'sticker';
+            lastClientX = e.clientX;
+            lastClientY = e.clientY;
+            canvas.setPointerCapture(e.pointerId);
+            syncPreviewEditorUI();
+            renderStripCanvas(false);
+            return;
+          }
+        }
+
+        // 2. Check hit on photo slots
+        const slotRects = getSlotRects();
+        const hitSlot = slotRects.find(s => pt.x >= s.x && pt.x <= s.x + s.w && pt.y >= s.y && pt.y <= s.y + s.h);
+        if (hitSlot) {
+          state.selectedStickerId = null;
+          state.selectedSlot = hitSlot.index;
+          state.previewEditorTab = 'photo';
+          if (state.photos[hitSlot.index]) {
+            dragMode = 'photo';
+            lastClientX = e.clientX;
+            lastClientY = e.clientY;
+            canvas.setPointerCapture(e.pointerId);
+          }
+          syncPreviewEditorUI();
+          renderStripCanvas(false);
+          return;
+        }
+
+        if (state.selectedStickerId) {
+          state.selectedStickerId = null;
+          syncPreviewEditorUI();
+          renderStripCanvas(false);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragMode) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / (rect.width || 1);
+        const scaleY = canvas.height / (rect.height || 1);
+        const dx = (e.clientX - lastClientX) * scaleX;
+        const dy = (e.clientY - lastClientY) * scaleY;
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+
+        if (dragMode === 'sticker' && state.selectedStickerId) {
+          const stk = state.canvasStickers.find(s => s.id === state.selectedStickerId);
+          if (stk) {
+            stk.x = Math.min(canvas.width - 20, Math.max(20, stk.x + dx));
+            stk.y = Math.min(canvas.height - 20, Math.max(20, stk.y + dy));
+            renderStripCanvas(false);
+          }
+        } else if (dragMode === 'photo' && state.selectedSlot !== null) {
+          const edit = state.photoEdits[state.selectedSlot];
+          const slotRect = getSlotRects()[state.selectedSlot];
+          if (edit && slotRect) {
+            const maxPanX = slotRect.w * 0.65;
+            const maxPanY = slotRect.h * 0.65;
+            edit.panX = Math.min(maxPanX, Math.max(-maxPanX, edit.panX + dx));
+            edit.panY = Math.min(maxPanY, Math.max(-maxPanY, edit.panY + dy));
+            renderStripCanvas(false);
+          }
+        }
+      });
+
+      const endDrag = (e) => {
+        if (dragMode) {
+          dragMode = null;
+          try {
+            if (e.pointerId !== undefined) canvas.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+        }
+      };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // Mouse wheel zoom directly over preview slot or active sticker
+      canvas.addEventListener('wheel', (e) => {
+        const pt = clientToCanvasPoint(e.clientX, e.clientY);
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+
+        if (state.selectedStickerId) {
+          e.preventDefault();
+          updateSelectedSticker('scale', delta);
+          return;
+        }
+
+        const hitSlot = getSlotRects().find(s => pt.x >= s.x && pt.x <= s.x + s.w && pt.y >= s.y && pt.y <= s.y + s.h);
+        if (hitSlot && state.photos[hitSlot.index]) {
+          e.preventDefault();
+          state.selectedSlot = hitSlot.index;
+          state.previewEditorTab = 'photo';
+          stepSelectedPhotoZoom(delta);
+        }
+      }, { passive: false });
+
+      // Two-finger pinch-to-zoom on mobile touchscreens
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy) || 1;
+          if (state.selectedStickerId) {
+            const stk = state.canvasStickers.find(s => s.id === state.selectedStickerId);
+            pinchStartScale = stk ? stk.scale : 1;
+          } else {
+            const edit = state.photoEdits[state.selectedSlot];
+            pinchStartScale = edit ? edit.zoom : 1;
+          }
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const ratio = Math.hypot(dx, dy) / pinchStartDist;
+          if (state.selectedStickerId) {
+            const stk = state.canvasStickers.find(s => s.id === state.selectedStickerId);
+            if (stk) {
+              stk.scale = Math.min(3.0, Math.max(0.4, +(pinchStartScale * ratio).toFixed(2)));
+              renderStripCanvas(false);
+            }
+          } else if (state.photos[state.selectedSlot]) {
+            const edit = state.photoEdits[state.selectedSlot];
+            if (edit) {
+              edit.zoom = Math.min(2.5, Math.max(1, +(pinchStartScale * ratio).toFixed(2)));
+              syncPreviewEditorUI();
+              renderStripCanvas(false);
+            }
+          }
+        }
+      }, { passive: false });
+    }
+
     /**
-     * HIGH-RESOLUTION PHOTO STRIP CANVAS RENDERER
+     * CANVAS DRAWING HELPERS & REAL-TIME STRIP RENDERER
      */
+    const photoImageCache = new Map();
+
+    function getCachedPhotoImage(dataUrl) {
+      if (!dataUrl) return null;
+      if (photoImageCache.has(dataUrl)) {
+        return photoImageCache.get(dataUrl);
+      }
+      const img = new Image();
+      img.onload = () => {
+        renderStripCanvas(false);
+      };
+      img.src = dataUrl;
+      photoImageCache.set(dataUrl, img);
+      return img;
+    }
+
+    function drawStar(ctx, cx, cy, outerR, innerR, color) {
+      ctx.save();
+      ctx.beginPath();
+      const spikes = 4;
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
     function isLightColor(hex) {
-      if (!hex || typeof hex !== 'string') return false;
-      const clean = hex.replace('#', '');
-      if (clean.length !== 6) return false;
-      const r = parseInt(clean.substring(0, 2), 16);
-      const g = parseInt(clean.substring(2, 4), 16);
-      const b = parseInt(clean.substring(4, 6), 16);
+      if (!hex || !hex.startsWith('#') || hex.length < 7) return false;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
       const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return luminance > 0.65;
+      return luminance > 0.62;
     }
 
     function getFormattedDate() {
@@ -1789,83 +2383,45 @@
       return `${dd}.${mm}.${yyyy}`;
     }
 
-    function getCanvasFilterString() {
-      const cfg = FILTER_CONFIG[state.filter];
-      return cfg ? cfg.canvasFilter : 'none';
-    }
-
-    function drawStar(ctx, cx, cy, outerR, innerR, color) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.fillStyle = color;
-      const spikes = 4;
-      for (let i = 0; i < spikes * 2; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const angle = (i * Math.PI) / spikes - Math.PI / 2;
-        const x = cx + Math.cos(angle) * r;
-        const y = cy + Math.sin(angle) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+    function getCanvasFilterString(filterKey) {
+      const cfg = FILTER_CONFIG[filterKey];
+      return cfg && cfg.canvasFilter ? cfg.canvasFilter : 'none';
     }
 
     function drawDecorations(ctx, width, height, lastSlotBottom, textColor, accentColor) {
       if (state.sticker === 'none') return;
 
       if (state.sticker === 'sparkle') {
-        drawStar(ctx, 38, 66, 18, 6, textColor);
-        drawStar(ctx, width - 38, lastSlotBottom + 4, 18, 6, textColor);
-        drawStar(ctx, width - 48, 54, 10, 3.5, accentColor);
-        drawStar(ctx, 48, lastSlotBottom + 14, 10, 3.5, accentColor);
+        drawStar(ctx, 38, 66, 18, 6, accentColor);
+        drawStar(ctx, 64, 46, 10, 3.5, textColor);
+        drawStar(ctx, width - 38, lastSlotBottom + 4, 18, 6, accentColor);
+        drawStar(ctx, width - 66, lastSlotBottom + 22, 10, 3.5, textColor);
       } else if (state.sticker === 'ribbon') {
         ctx.save();
-        ctx.fillStyle = accentColor;
-        const rx = width - 64;
-        const ry = 46;
-        // Left & right ribbon loops
-        ctx.beginPath();
-        ctx.ellipse(rx - 12, ry, 13, 8, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(rx + 12, ry, 13, 8, 0.35, 0, Math.PI * 2);
-        ctx.fill();
-        // Center knot
-        ctx.fillStyle = textColor;
-        ctx.beginPath();
-        ctx.arc(rx, ry, 5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.font = '34px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🎀', 54, 62);
+        ctx.fillText('🎀', width - 54, lastSlotBottom + 22);
         ctx.restore();
       } else if (state.sticker === 'film') {
         ctx.save();
         ctx.fillStyle = accentColor;
-        const holeW = 14;
-        const holeH = 10;
-        for (let x = 28; x < width - 28; x += 34) {
-          ctx.fillRect(x, 24, holeW, holeH);
-          ctx.fillRect(x, height - 34, holeW, holeH);
+        ctx.font = 'bold 15px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('REC ● WAVE-400', 44, 40);
+        ctx.textAlign = 'right';
+        ctx.fillText('ISO 800 // 35MM', width - 44, 40);
+
+        ctx.fillStyle = isLightColor(state.frameColor) ? 'rgba(22, 48, 89, 0.16)' : 'rgba(255, 255, 255, 0.2)';
+        for (let y = 80; y < height - 80; y += 64) {
+          ctx.fillRect(14, y, 14, 24);
+          ctx.fillRect(width - 28, y, 14, 24);
         }
         ctx.restore();
       }
     }
 
-    function loadImageAsync(src) {
-      return new Promise((resolve) => {
-        if (!src) {
-          resolve(null);
-          return;
-        }
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
-
-    let renderSequenceId = 0;
-
-    async function renderStripCanvas() {
-      const currentSeq = ++renderSequenceId;
+    function renderStripCanvas(forExport = false) {
       const canvas = document.getElementById('stripCanvas');
       if (!canvas) return;
 
@@ -1877,120 +2433,187 @@
       const topOffset = 60;
       const gap = 24;
 
-      // Preload all active slot images before painting
-      const loadedPhotos = await Promise.all(
-        Array.from({ length: count }, (_, idx) => loadImageAsync(state.photos[idx]))
-      );
-
-      // Abort if a newer render request started while loading images
-      if (currentSeq !== renderSequenceId) return;
-
       canvas.width = width;
       canvas.height = height;
-      const ctx = canvas.getContext('2d');
 
       const resBadge = document.getElementById('resolutionBadge');
       if (resBadge) {
         resBadge.textContent = `${width}×${height} PNG`;
       }
 
-      const isCustomOverlay = state.frameTemplate === 'custom-png' && state.customFrameImg;
+      const ctx = canvas.getContext('2d');
       const lightBg = isLightColor(state.frameColor);
-      const textColor = lightBg ? '#163059' : '#FFFFFF';
-      const accentColor = lightBg ? '#065093' : '#A6DFEF';
+      const primaryText = lightBg ? '#163059' : '#FFFFFF';
+      const secondaryText = lightBg ? '#065093' : '#A6DFEF';
 
-      // 1. Frame Base Background
+      // 1. Frame Background Fill
       ctx.fillStyle = state.frameColor;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Render Each Photo Slot
-      const canvasFilter = getCanvasFilterString();
+      if (state.frameTemplate === 'solid') {
+        ctx.strokeStyle = lightBg ? 'rgba(6, 80, 147, 0.25)' : 'rgba(166, 223, 239, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(14, 14, width - 28, height - 28);
+      }
+
+      // 2. Render Photo Slots with Per-Slot Pan, Zoom, Flip, Rotation, Brightness & Contrast
       for (let i = 0; i < count; i++) {
         const r = Math.floor(i / cols);
         const c = i % cols;
         const x = outerPad + c * (photoW + gap);
         const y = topOffset + r * (photoH + gap);
-        const img = loadedPhotos[i];
+        const photoData = state.photos[i];
+        const edit = state.photoEdits[i] || createDefaultPhotoEdit();
 
-        if (img) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x, y, photoW, photoH);
-          ctx.clip();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, photoW, photoH);
+        ctx.clip();
 
-          if (canvasFilter && canvasFilter !== 'none') {
-            ctx.filter = canvasFilter;
-          }
+        if (photoData) {
+          const img = getCachedPhotoImage(photoData);
+          if (img && img.complete && img.naturalWidth > 0) {
+            const baseFilter = getCanvasFilterString(state.filter);
+            const toneFilter = `brightness(${edit.brightness / 100}) contrast(${edit.contrast / 100})`;
+            ctx.filter = baseFilter === 'none' ? toneFilter : `${baseFilter} ${toneFilter}`;
 
-          // Center-crop image to fit slot cleanly
-          const iw = img.naturalWidth || img.width;
-          const ih = img.naturalHeight || img.height;
-          const slotRatio = photoW / photoH;
-          const imgRatio = iw / ih;
+            const isQuarterTurn = (edit.rotation % 180) !== 0;
+            const targetW = isQuarterTurn ? photoH : photoW;
+            const targetH = isQuarterTurn ? photoW : photoH;
 
-          let sx = 0, sy = 0, sw = iw, sh = ih;
-          if (imgRatio > slotRatio) {
-            sw = ih * slotRatio;
-            sx = (iw - sw) / 2;
+            const imgRatio = img.naturalWidth / img.naturalHeight;
+            const slotRatio = targetW / targetH;
+            let drawW = targetW;
+            let drawH = targetH;
+            if (imgRatio > slotRatio) {
+              drawW = targetH * imgRatio;
+            } else {
+              drawH = targetW / imgRatio;
+            }
+
+            ctx.translate(x + photoW / 2 + edit.panX, y + photoH / 2 + edit.panY);
+            ctx.rotate((edit.rotation * Math.PI) / 180);
+            ctx.scale((edit.flipX ? -1 : 1) * edit.zoom, edit.zoom);
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.filter = 'none';
           } else {
-            sh = iw / slotRatio;
-            sy = (ih - sh) / 2;
+            ctx.fillStyle = lightBg ? '#E2F4FA' : '#0E2140';
+            ctx.fillRect(x, y, photoW, photoH);
           }
-
-          ctx.drawImage(img, sx, sy, sw, sh, x, y, photoW, photoH);
-          ctx.restore();
         } else {
-          // Empty slot placeholder
-          ctx.save();
-          ctx.fillStyle = lightBg ? 'rgba(22, 48, 89, 0.08)' : 'rgba(255, 255, 255, 0.1)';
+          ctx.fillStyle = lightBg ? '#D6EFF7' : '#043D73';
           ctx.fillRect(x, y, photoW, photoH);
 
-          ctx.strokeStyle = lightBg ? 'rgba(22, 48, 89, 0.25)' : 'rgba(166, 223, 239, 0.35)';
+          ctx.strokeStyle = lightBg ? 'rgba(22, 48, 89, 0.3)' : 'rgba(166, 223, 239, 0.35)';
           ctx.lineWidth = 3;
           ctx.setLineDash([12, 10]);
-          ctx.strokeRect(x + 8, y + 8, photoW - 16, photoH - 16);
-
+          ctx.strokeRect(x + 14, y + 14, photoW - 28, photoH - 28);
           ctx.setLineDash([]);
-          ctx.fillStyle = lightBg ? 'rgba(22, 48, 89, 0.5)' : 'rgba(166, 223, 239, 0.65)';
-          ctx.font = '700 26px "JetBrains Mono", monospace';
+
+          ctx.fillStyle = lightBg ? 'rgba(22, 48, 89, 0.55)' : 'rgba(166, 223, 239, 0.7)';
+          ctx.font = 'bold 28px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(`POSE #${i + 1}`, x + photoW / 2, y + photoH / 2);
-          ctx.restore();
+          ctx.fillText(`POSE #${i + 1}`, x + photoW / 2, y + photoH / 2 + 10);
         }
+        ctx.restore();
       }
 
-      // 3. Overlay Custom Canva PNG Frame OR Standard Frame Branding
-      if (isCustomOverlay) {
+      const lastSlotBottom = topOffset + rows * photoH + (rows - 1) * gap;
+
+      // 3. Overlay Custom Canva PNG Template OR Standard Footer & Stickers
+      if (state.frameTemplate === 'custom-png' && state.customFrameImg) {
         ctx.drawImage(state.customFrameImg, 0, 0, width, height);
       } else {
-        // Subtle inner frame border
-        ctx.save();
-        ctx.strokeStyle = lightBg ? 'rgba(22, 48, 89, 0.22)' : 'rgba(166, 223, 239, 0.45)';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(14, 14, width - 28, height - 28);
-        ctx.restore();
+        drawDecorations(ctx, width, height, lastSlotBottom, primaryText, secondaryText);
 
-        const lastSlotBottom = topOffset + rows * photoH + (rows - 1) * gap;
-        drawDecorations(ctx, width, height, lastSlotBottom, textColor, accentColor);
-
-        // Footer Studio Title & Optional Date
         ctx.save();
         ctx.textAlign = 'center';
         const titleText = (state.footerText || '').trim();
         if (titleText) {
-          ctx.fillStyle = textColor;
+          ctx.fillStyle = primaryText;
           ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(titleText, width / 2, lastSlotBottom + 54);
+          ctx.fillText(titleText, width / 2, state.showDate ? lastSlotBottom + 54 : lastSlotBottom + 72);
         }
 
         if (state.showDate) {
-          ctx.fillStyle = accentColor;
+          ctx.fillStyle = secondaryText;
           ctx.font = '700 18px "JetBrains Mono", monospace';
-          const dateY = titleText ? lastSlotBottom + 90 : lastSlotBottom + 68;
-          ctx.fillText(`${getFormattedDate()} • H2H WAVE ID x MARMOYUU`, width / 2, dateY);
+          ctx.fillText(
+            `${getFormattedDate()} • H2H WAVE ID x MARMOYUU`,
+            width / 2,
+            titleText ? lastSlotBottom + 90 : lastSlotBottom + 72
+          );
         }
         ctx.restore();
+      }
+
+      // 4. Render User-Placed Interactive Stickers & Floating Texts
+      state.canvasStickers.forEach((stk) => {
+        ctx.save();
+        ctx.translate(stk.x, stk.y);
+        ctx.rotate((stk.rotation * Math.PI) / 180);
+
+        if (stk.type === 'text') {
+          const fontSize = Math.round(36 * stk.scale);
+          ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const textW = ctx.measureText(stk.content).width;
+          const padX = 18 * stk.scale;
+          const boxW = textW + padX * 2;
+          const boxH = fontSize + 18 * stk.scale;
+
+          ctx.fillStyle = 'rgba(22, 48, 89, 0.88)';
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 14 * stk.scale);
+          } else {
+            ctx.rect(-boxW / 2, -boxH / 2, boxW, boxH);
+          }
+          ctx.fill();
+
+          ctx.strokeStyle = '#A6DFEF';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(stk.content, 0, 2);
+        } else {
+          const emojiSize = Math.round(74 * stk.scale);
+          ctx.font = `${emojiSize}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(stk.content, 0, 4);
+        }
+
+        if (!forExport && stk.id === state.selectedStickerId) {
+          const bounds = getStickerHitBounds(ctx, stk);
+          ctx.strokeStyle = '#FDE047';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([10, 8]);
+          ctx.strokeRect(-bounds.halfW, -bounds.halfH, bounds.halfW * 2, bounds.halfH * 2);
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      });
+
+      // 5. Active Photo Slot Highlight in Live Preview Only
+      if (!forExport && state.previewEditorTab === 'photo' && state.selectedSlot !== null && state.selectedSlot < count) {
+        const activeRect = getSlotRects()[state.selectedSlot];
+        if (activeRect) {
+          ctx.save();
+          ctx.strokeStyle = '#FDE047';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(activeRect.x + 3, activeRect.y + 3, activeRect.w - 6, activeRect.h - 6);
+
+          ctx.fillStyle = '#FDE047';
+          ctx.fillRect(activeRect.x + 14, activeRect.y + 14, 152, 34);
+          ctx.fillStyle = '#163059';
+          ctx.font = '800 17px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`EDIT POSE #${state.selectedSlot + 1}`, activeRect.x + 24, activeRect.y + 37);
+          ctx.restore();
+        }
       }
     }
 
@@ -1998,23 +2621,28 @@
       const canvas = document.getElementById('stripCanvas');
       if (!canvas) return;
       try {
+        renderStripCanvas(true);
         const dataUrl = canvas.toDataURL('image/png');
-        const cfg = LAYOUT_CONFIG[state.layout] || LAYOUT_CONFIG['1x4'];
-        const stamp = getFormattedDate().replace(/\./g, '-');
-        const fileName = `WAVEPhotobooth-${cfg.label.replace(/\s+/g, '')}-${stamp}.png`;
+        renderStripCanvas(false);
+
+        const timestamp = getFormattedDate().replace(/\./g, '-');
+        const fileName = `WAVEPhotobooth-${state.layout}-${timestamp}.png`;
         triggerSafeDownload(dataUrl, fileName, 'Foto strip PNG berhasil diunduh!');
       } catch (err) {
-        showToast('Gagal mengunduh foto strip PNG.', 'error');
+        renderStripCanvas(false);
+        showToast('Gagal mengekspor gambar strip PNG.', 'error');
       }
     }
 
-    // Initialize UI & Preview on Load
+    // Initialize UI & Canvas on Load
     window.addEventListener('DOMContentLoaded', () => {
-      updateActiveTemplateDimLabel();
       updateSlotUI();
       updateShutterButtonUI();
+      updateActiveTemplateDimLabel();
       renderProvidedTemplates();
-      renderStripCanvas();
+      syncPreviewEditorUI();
+      initPreviewCanvasInteractions();
+      renderStripCanvas(false);
     });
   </script>
 </body>
