@@ -558,40 +558,10 @@
             <div id="studioDirectTemplatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
-          <!-- Download Standard PNG & Provided Templates Box -->
-          <div class="mt-2.5 p-2.5 rounded-2xl bg-[#CBEFF8] border border-[#6EC1DA] flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[11px] font-extrabold text-[#163059] flex items-center gap-1">
-                  <i class="ph-bold ph-image text-[#065093] text-sm"></i>
-                  <span>Unduh Template Kosong PNG</span>
-                </div>
-                <div id="activeTemplateDimLabel" class="text-[10px] font-mono font-semibold text-[#065093] truncate">
-                  Strip 1×4 • 688×2060 px (.PNG)
-                </div>
-              </div>
-              <button onclick="downloadCanvaTemplate()" class="px-3 py-1.5 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-[11px] font-bold transition shadow-sm flex items-center gap-1.5 shrink-0">
-                <i class="ph-bold ph-download-simple text-xs"></i>
-                <span>Unduh PNG</span>
-              </button>
-            </div>
-
-            <!-- Quick Download Buttons for All 4 Layout Sizes -->
-            <div class="pt-1.5 border-t border-[#6EC1DA]/60 flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[10px] font-bold text-[#163059]/80">Semua Ukuran:</span>
-              <div class="flex items-center gap-1">
-                <button onclick="downloadCanvaTemplate('1x4')" title="Unduh Template PNG Strip 1×4 (688×2060 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">1×4</button>
-                <button onclick="downloadCanvaTemplate('2x2')" title="Unduh Template PNG Grid 2×2 (1312×1112 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">2×2</button>
-                <button onclick="downloadCanvaTemplate('2x3')" title="Unduh Template PNG Grid 2×3 (1312×1586 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">2×3</button>
-                <button onclick="downloadCanvaTemplate('1x1')" title="Unduh Template PNG Single 1×1 (928×818 px)" class="px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-mono font-bold transition">1×1</button>
-              </div>
-            </div>
-
-            <!-- Optional Hosted/Provided Templates List (Populated if PROVIDED_TEMPLATES has entries) -->
-            <div id="providedTemplatesSection" class="hidden pt-1.5 border-t border-[#6EC1DA]/60 flex flex-col gap-1.5">
-              <span class="text-[10px] font-bold text-[#163059]/80">Unduh File Desain Studio:</span>
-              <div id="providedTemplatesList" class="flex flex-wrap gap-1.5"></div>
-            </div>
+          <!-- Optional Hosted/Provided Templates List (Populated if PROVIDED_TEMPLATES has entries) -->
+          <div id="providedTemplatesSection" class="hidden mt-2.5 p-2.5 rounded-2xl bg-[#CBEFF8] border border-[#6EC1DA] flex flex-col gap-1.5">
+            <span class="text-[10px] font-bold text-[#163059]/80">Unduh File Desain Studio:</span>
+            <div id="providedTemplatesList" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
@@ -830,10 +800,10 @@
      * OPTIONAL HOSTED TEMPLATES LIST
      */
     const PROVIDED_TEMPLATES = [
-      { title: 'Template JUUN BDAY (1x4)', file: 'templatejuun1x4.png', layout: '1x4' },
-      { title: 'Template JUUN BDAY (1x1)', file: 'templatejuun1x1.png', layout: '1x1' },
-      { title: 'Template JUUN BDAY (2x2)', file: 'templatejuun2x2.png', layout: '2x2' },
-      { title: 'Template JUUN BDAY (2x3)', file: 'templatejuun2x3.png', layout: '2x3' }
+      { title: 'Template A-NA B-DAY (1x4)', file: 'templateyuna1x4.png', layout: '1x4' },
+      { title: 'Template A-NA B-DAY (2x2)', file: 'templateyuna2x2.png', layout: '2x2' },
+      { title: 'Template A-NA B-DAY (1x1)', file: 'templateyuna1x1.png', layout: '1x1' },
+      { title: 'Template A-NA B-DAY (2x3)', file: 'templateyuna2x3.png', layout: '2x3' }
     ];
 
     /**
