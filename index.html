@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WAVEPhotobooth — JUUN BDAY EDITION</title>
+  <title>WAVEPhotobooth</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -83,6 +83,20 @@
       font-weight: normal;
       font-style: normal;
       font-display: swap;
+    }
+
+    /* Prevent horizontal overflow without breaking sticky elements */
+    html, body {
+      overflow-x: clip;
+    }
+
+    /* Better touch ergonomics on mobile & tablet */
+    button, select, input, a {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    input[type="range"] {
+      min-height: 24px;
     }
 
     /* Custom Scrollbar */
@@ -192,8 +206,8 @@
 
   <!-- Top Navbar (Custom Header Background with Deep Navy #163059 Text, Circle & Sound Pill) -->
   <header class="border-b border-[#043D73] header-responsive-wave sticky top-0 z-30 shadow-lg">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <!-- Left Circle Logo (Otomatis mencari logo-wave.png / .jpg / logo.png di folder yang sama) -->
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#163059] flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1.5">
           <img src="logo-wave.png" alt="Logo WAVEPhotobooth" class="w-full h-full object-contain" onerror="handleLogoFallback(this)" />
@@ -204,9 +218,8 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <h1 class="font-whocats tracking-wide text-lg sm:text-2xl text-[#163059] drop-shadow-sm leading-tight">WAVEPhotobooth</h1>
-            <span class="text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-widest px-2 sm:px-2.5 py-0.5 rounded-full bg-[#163059] text-[#A6DFEF]">JUUN BDAY EDITION</span>
+          <div class="flex flex-wrap items-center gap-1 sm:gap-2">
+            <h1 class="font-whocats tracking-wide text-base min-[380px]:text-lg sm:text-2xl text-[#163059] drop-shadow-sm leading-tight">WAVEPhotobooth</h1>
           </div>
           <p class="text-[10px] sm:text-[11px] text-[#163059] font-semibold truncate">Self-Photo Studio &amp; Instant Strip Generator by H2H WAVE ID x marmoyuu</p>
         </div>
@@ -214,7 +227,7 @@
 
       <!-- Right Sound Toggle Button in Deep Navy #163059 -->
       <div class="flex items-center shrink-0">
-        <button id="toggleSoundBtn" onclick="toggleSound()" title="Suara Shutter & Timer" class="p-2.5 sm:px-3.5 sm:py-2 rounded-full bg-[#163059] hover:bg-[#0E2140] text-[#A6DFEF] transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+        <button id="toggleSoundBtn" onclick="toggleSound()" title="Suara Shutter & Timer" class="min-w-[40px] min-h-[40px] p-2.5 sm:px-3.5 sm:py-2 rounded-full bg-[#163059] hover:bg-[#0E2140] text-[#A6DFEF] transition flex items-center justify-center gap-1.5 text-xs font-semibold shadow-sm whitespace-nowrap">
           <i id="soundIcon" class="ph-fill ph-speaker-high text-base text-[#A6DFEF]"></i>
           <span id="soundLabel" class="hidden md:inline">Suara Aktif</span>
         </button>
@@ -223,64 +236,64 @@
   </header>
 
   <!-- Toast Notification Box (Replaces alert) -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:max-w-sm z-50 flex flex-col items-stretch sm:items-end gap-2 pointer-events-none"></div>
 
   <!-- Fallback Image Save Modal (Muncul otomatis jika browser/preview iframe memblokir unduhan langsung) -->
-  <div id="fallbackDownloadModal" class="hidden fixed inset-0 z-50 bg-[#163059]/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#A6DFEF] border-2 border-[#065093] rounded-3xl max-w-md w-full p-5 text-[#163059] shadow-2xl flex flex-col items-center">
-      <div class="w-full flex items-center justify-between mb-3">
-        <h4 id="fallbackModalTitle" class="text-sm font-extrabold">Simpan File PNG</h4>
-        <button onclick="closeFallbackModal()" class="w-8 h-8 rounded-full bg-[#163059] text-white flex items-center justify-center hover:bg-[#0E2140]">
+  <div id="fallbackDownloadModal" class="hidden fixed inset-0 z-50 bg-[#163059]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#A6DFEF] border-2 border-[#065093] rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 text-[#163059] shadow-2xl flex flex-col items-center">
+      <div class="w-full flex items-center justify-between gap-2 mb-3">
+        <h4 id="fallbackModalTitle" class="text-sm font-extrabold truncate">Simpan File PNG</h4>
+        <button onclick="closeFallbackModal()" class="w-9 h-9 rounded-full bg-[#163059] text-white flex items-center justify-center hover:bg-[#0E2140] shrink-0">
           <i class="ph-bold ph-x"></i>
         </button>
       </div>
       <p class="text-xs text-[#163059] mb-3 text-center leading-relaxed">
         Browser atau mode pratinjau memblokir unduhan otomatis. Klik kanan pada gambar di bawah (atau tekan tahan di HP) lalu pilih <strong>Simpan Gambar (Save Image As)</strong>.
       </p>
-      <div class="w-full bg-[#065093] rounded-2xl p-3 flex items-center justify-center max-h-[340px] overflow-auto">
-        <img id="fallbackModalImg" src="" alt="Preview Unduhan" class="max-h-[300px] w-auto h-auto rounded shadow-lg" />
+      <div class="w-full bg-[#065093] rounded-2xl p-2.5 sm:p-3 flex items-center justify-center max-h-[50dvh] sm:max-h-[340px] overflow-auto">
+        <img id="fallbackModalImg" src="" alt="Preview Unduhan" class="max-h-[44dvh] sm:max-h-[300px] w-auto h-auto rounded shadow-lg" />
       </div>
-      <a id="fallbackModalLink" href="#" download="template.png" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-xs font-extrabold text-center transition">
+      <a id="fallbackModalLink" href="#" download="template.png" class="mt-4 w-full min-h-[42px] flex items-center justify-center py-2.5 px-4 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-xs font-extrabold text-center transition">
         Coba Unduh Langsung Lagi
       </a>
     </div>
   </div>
 
   <!-- Main Workspace: 2-Column Responsive Layout -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 lg:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
     
     <!-- LEFT COLUMN: Camera Viewfinder & Capture Controls (7 cols on lg) -->
-    <section class="lg:col-span-7 flex flex-col gap-5">
+    <section class="lg:col-span-7 flex flex-col gap-4 sm:gap-5 min-w-0">
       
       <!-- Camera Stage Card (Ice Sky Blue #A6DFEF) -->
-      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-2xl relative overflow-hidden text-[#163059]">
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl relative overflow-hidden text-[#163059]">
         
         <!-- Top Camera Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div class="flex items-center gap-2">
-            <span id="liveBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#163059] text-[#A6DFEF]">
-              <span id="liveDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono font-bold bg-[#163059] text-[#A6DFEF] whitespace-nowrap">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
               <span id="liveStatusText">KAMERA NONAKTIF</span>
             </span>
-            <span id="slotIndicatorBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#065093] text-white">
+            <span id="slotIndicatorBadge" class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono font-bold bg-[#065093] text-white whitespace-nowrap">
               Slot: 0 / 4 Terisi
             </span>
           </div>
 
           <!-- Camera Hardware Controls -->
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
             <!-- Camera Selector (shown when multiple cameras exist) -->
-            <select id="cameraSelect" onchange="switchCamera(this.value)" class="hidden bg-[#CBEFF8] border border-[#6EC1DA] text-xs font-semibold text-[#163059] rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#065093] max-w-[150px] truncate">
+            <select id="cameraSelect" onchange="switchCamera(this.value)" class="hidden w-full sm:w-auto sm:max-w-[150px] min-h-[38px] bg-[#CBEFF8] border border-[#6EC1DA] text-xs font-semibold text-[#163059] rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#065093] truncate">
             </select>
 
             <!-- Mirror Toggle -->
-            <button id="mirrorBtn" onclick="toggleMirror()" title="Cerminkan Kamera (Mirror)" class="px-3 py-2 rounded-xl bg-[#065093] text-white hover:bg-[#043D73] transition flex items-center gap-1.5 text-xs font-bold shadow-sm">
+            <button id="mirrorBtn" onclick="toggleMirror()" title="Cerminkan Kamera (Mirror)" class="min-h-[38px] px-3 py-2 rounded-xl bg-[#065093] text-white hover:bg-[#043D73] transition flex items-center justify-center gap-1.5 text-xs font-bold shadow-sm whitespace-nowrap">
               <i class="ph-bold ph-flip-horizontal text-sm"></i>
               <span id="mirrorBtnText" class="hidden sm:inline">Mirror: ON</span>
             </button>
 
             <!-- Start / Stop Camera -->
-            <button id="toggleCamBtn" onclick="toggleCamera()" class="px-3.5 py-2 rounded-xl bg-[#163059] hover:bg-[#0E2140] text-white transition flex items-center gap-1.5 text-xs font-bold shadow-md">
+            <button id="toggleCamBtn" onclick="toggleCamera()" class="flex-1 sm:flex-none min-h-[38px] px-3.5 py-2 rounded-xl bg-[#163059] hover:bg-[#0E2140] text-white transition flex items-center justify-center gap-1.5 text-xs font-bold shadow-md whitespace-nowrap">
               <i id="camBtnIcon" class="ph-bold ph-video-camera text-sm text-[#A6DFEF]"></i>
               <span id="camBtnText">Aktifkan Kamera</span>
             </button>
@@ -288,7 +301,7 @@
         </div>
 
         <!-- Viewfinder Container (Ocean Blue #065093 matching reference) -->
-        <div id="viewfinderWrapper" class="relative w-full aspect-[4/3] bg-[#065093] bg-studio-grid rounded-2xl overflow-hidden border-2 border-[#043D73] flex items-center justify-center group shadow-inner">
+        <div id="viewfinderWrapper" class="relative w-full min-h-[260px] sm:min-h-0 aspect-[4/3] bg-[#065093] bg-studio-grid rounded-2xl overflow-hidden border-2 border-[#043D73] flex items-center justify-center group shadow-inner">
           
           <!-- Live Video Feed -->
           <video id="videoElement" autoplay playsinline muted class="w-full h-full object-cover mirror-x filter-direct-flash hidden"></video>
@@ -298,49 +311,49 @@
 
           <!-- Viewfinder Framing Guides (Rule of Thirds + Studio Corners) -->
           <div id="framingGuides" class="absolute inset-0 pointer-events-none hidden">
-            <div class="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-white/70 rounded-tl-md"></div>
-            <div class="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-white/70 rounded-tr-md"></div>
-            <div class="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-white/70 rounded-bl-md"></div>
-            <div class="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-white/70 rounded-br-md"></div>
+            <div class="absolute top-3 left-3 sm:top-4 sm:left-4 w-5 h-5 sm:w-6 sm:h-6 border-t-2 border-l-2 border-white/70 rounded-tl-md"></div>
+            <div class="absolute top-3 right-3 sm:top-4 sm:right-4 w-5 h-5 sm:w-6 sm:h-6 border-t-2 border-r-2 border-white/70 rounded-tr-md"></div>
+            <div class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 w-5 h-5 sm:w-6 sm:h-6 border-b-2 border-l-2 border-white/70 rounded-bl-md"></div>
+            <div class="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 w-5 h-5 sm:w-6 sm:h-6 border-b-2 border-r-2 border-white/70 rounded-br-md"></div>
             <div class="absolute inset-x-0 top-1/2 border-t border-white/15"></div>
             <div class="absolute inset-y-0 left-1/2 border-l border-white/15"></div>
           </div>
 
           <!-- Retake Specific Slot Banner -->
-          <div id="retakeBanner" class="hidden absolute top-3 inset-x-3 z-20 bg-amber-400 text-[#163059] px-4 py-2 rounded-xl flex items-center justify-between shadow-lg">
-            <div class="flex items-center gap-2 text-xs font-extrabold">
-              <i class="ph-bold ph-arrows-clockwise text-base"></i>
-              <span id="retakeBannerText">Mode Foto Ulang: Mengambil ulang Foto #1</span>
+          <div id="retakeBanner" class="hidden absolute top-2.5 inset-x-2.5 sm:top-3 sm:inset-x-3 z-20 bg-amber-400 text-[#163059] px-3 sm:px-4 py-2 rounded-xl flex items-center justify-between gap-2 shadow-lg">
+            <div class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-extrabold min-w-0">
+              <i class="ph-bold ph-arrows-clockwise text-sm sm:text-base shrink-0"></i>
+              <span id="retakeBannerText" class="truncate">Mode Foto Ulang: Mengambil ulang Foto #1</span>
             </div>
-            <button onclick="cancelRetake()" class="text-xs font-extrabold underline hover:opacity-75">Batal</button>
+            <button onclick="cancelRetake()" class="text-[11px] sm:text-xs font-extrabold underline hover:opacity-75 shrink-0 px-1">Batal</button>
           </div>
 
           <!-- Countdown Overlay -->
-          <div id="countdownOverlay" class="hidden absolute inset-0 bg-[#163059]/60 backdrop-blur-[2px] z-30 flex flex-col items-center justify-center">
-            <span id="countdownNumber" class="font-mono font-extrabold text-6xl sm:text-8xl md:text-9xl text-white drop-shadow-[0_0_30px_rgba(166,223,239,0.95)]">3</span>
-            <span id="countdownSubtext" class="mt-2 px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#163059] text-[#A6DFEF] text-[11px] sm:text-xs font-mono font-bold tracking-wider uppercase">Bersiap Pose!</span>
+          <div id="countdownOverlay" class="hidden absolute inset-0 bg-[#163059]/60 backdrop-blur-[2px] z-30 flex flex-col items-center justify-center p-4">
+            <span id="countdownNumber" class="font-mono font-extrabold text-6xl sm:text-8xl md:text-9xl text-white drop-shadow-[0_0_30px_rgba(166,223,239,0.95)] leading-none">3</span>
+            <span id="countdownSubtext" class="mt-2 px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#163059] text-[#A6DFEF] text-[11px] sm:text-xs font-mono font-bold tracking-wider uppercase text-center">Bersiap Pose!</span>
           </div>
 
           <!-- Empty / Fallback State when Camera is Off (Skala proporsional untuk mobile agar tidak terpotong) -->
-          <div id="cameraPlaceholder" class="p-3 sm:p-6 text-center w-full max-w-md flex flex-col items-center justify-center text-white">
-            <div class="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#163059] border border-[#A6DFEF]/30 flex items-center justify-center mb-2 sm:mb-4 text-[#A6DFEF] shadow-lg shrink-0">
-              <i class="ph-duotone ph-camera text-xl sm:text-3xl"></i>
+          <div id="cameraPlaceholder" class="p-4 sm:p-6 text-center w-full max-w-md flex flex-col items-center justify-center text-white">
+            <div class="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#163059] border border-[#A6DFEF]/30 flex items-center justify-center mb-2.5 sm:mb-4 text-[#A6DFEF] shadow-lg shrink-0">
+              <i class="ph-duotone ph-camera text-2xl sm:text-3xl"></i>
             </div>
             <h2 class="text-sm sm:text-lg font-extrabold text-white mb-1 sm:mb-1.5 leading-tight">Siap Memulai Sesi Photo Booth?</h2>
-            <p id="cameraErrorMsg" class="text-[11px] sm:text-sm text-[#CBEFF8] mb-2.5 sm:mb-5 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+            <p id="cameraErrorMsg" class="text-[11px] sm:text-sm text-[#CBEFF8] mb-3 sm:mb-5 leading-snug sm:leading-relaxed max-w-sm">
               Aktifkan kamera Anda untuk mulai berpose, atau unggah foto dari galeri / gunakan foto sampel untuk mencoba studio ini.
             </p>
-            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 w-full">
-              <button onclick="startCamera()" class="px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#163059] hover:bg-[#0E2140] text-white text-[11px] sm:text-sm font-bold shadow-lg transition flex items-center gap-1.5 sm:gap-2">
-                <i class="ph-bold ph-camera text-[#A6DFEF] text-xs sm:text-base"></i>
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 w-full">
+              <button onclick="startCamera()" class="min-h-[38px] px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#163059] hover:bg-[#0E2140] text-white text-[11px] sm:text-sm font-bold shadow-lg transition flex items-center justify-center gap-1.5 sm:gap-2">
+                <i class="ph-bold ph-camera text-[#A6DFEF] text-sm sm:text-base"></i>
                 <span>Nyalakan Kamera</span>
               </button>
-              <button onclick="triggerUpload()" class="px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#A6DFEF] hover:bg-[#CBEFF8] text-[#163059] text-[11px] sm:text-sm font-bold transition flex items-center gap-1.5 sm:gap-2 shadow">
-                <i class="ph-bold ph-image text-xs sm:text-base"></i>
+              <button onclick="triggerUpload()" class="min-h-[38px] px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#A6DFEF] hover:bg-[#CBEFF8] text-[#163059] text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 shadow">
+                <i class="ph-bold ph-image text-sm sm:text-base"></i>
                 <span>Pilih dari Galeri</span>
               </button>
-              <button onclick="useSamplePhotos()" class="px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#A6DFEF] hover:bg-[#CBEFF8] text-[#163059] text-[11px] sm:text-sm font-bold transition flex items-center gap-1.5 sm:gap-2 shadow">
-                <i class="ph-bold ph-sparkle text-xs sm:text-base"></i>
+              <button onclick="useSamplePhotos()" class="min-h-[38px] px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#A6DFEF] hover:bg-[#CBEFF8] text-[#163059] text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 shadow">
+                <i class="ph-bold ph-sparkle text-sm sm:text-base"></i>
                 <span>Foto Sampel</span>
               </button>
             </div>
@@ -348,33 +361,33 @@
         </div>
 
         <!-- Primary Capture Action Bar -->
-        <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="mt-3.5 sm:mt-4 flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
           
           <!-- Timer Selector -->
-          <div class="flex items-center gap-1.5 bg-[#CBEFF8] p-1.5 rounded-2xl border border-[#6EC1DA]">
-            <span class="text-[11px] font-bold text-[#163059] px-2 flex items-center gap-1">
+          <div class="flex items-center gap-1 sm:gap-1.5 bg-[#CBEFF8] p-1.5 rounded-2xl border border-[#6EC1DA] w-full sm:w-auto">
+            <span class="text-[11px] font-bold text-[#163059] px-1.5 sm:px-2 flex items-center gap-1 shrink-0 whitespace-nowrap">
               <i class="ph-bold ph-timer text-[#065093]"></i> Timer:
             </span>
-            <button onclick="setTimer(0)" data-timer="0" class="timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059]">
+            <button onclick="setTimer(0)" data-timer="0" class="timer-btn flex-1 sm:flex-none min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059] whitespace-nowrap">
               Instan
             </button>
-            <button onclick="setTimer(3)" data-timer="3" class="timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition bg-[#065093] text-white shadow">
+            <button onclick="setTimer(3)" data-timer="3" class="timer-btn flex-1 sm:flex-none min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition bg-[#065093] text-white shadow whitespace-nowrap">
               3 Dtk
             </button>
-            <button onclick="setTimer(5)" data-timer="5" class="timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059]">
+            <button onclick="setTimer(5)" data-timer="5" class="timer-btn flex-1 sm:flex-none min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059] whitespace-nowrap">
               5 Dtk
             </button>
           </div>
 
           <!-- Shutter & Session Buttons -->
-          <div class="flex items-center gap-2.5">
-            <button id="resetSessionBtn" onclick="resetAllPhotos()" class="px-3.5 py-3 rounded-2xl bg-[#CBEFF8] hover:bg-red-100 border border-[#6EC1DA] hover:border-red-400 text-[#163059] hover:text-red-700 transition text-xs font-bold flex items-center gap-1.5" title="Hapus semua foto & ulangi">
+          <div class="flex flex-wrap sm:flex-nowrap items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+            <button id="resetSessionBtn" onclick="resetAllPhotos()" class="min-h-[44px] px-3 sm:px-3.5 py-2.5 rounded-2xl bg-[#CBEFF8] hover:bg-red-100 border border-[#6EC1DA] hover:border-red-400 text-[#163059] hover:text-red-700 transition text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap" title="Hapus semua foto & ulangi">
               <i class="ph-bold ph-trash text-sm"></i>
               <span>Ulangi Semua</span>
             </button>
 
-            <button id="shutterBtn" onclick="handleShutterClick()" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl bg-[#065093] hover:bg-[#043D73] active:scale-[0.98] text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2.5">
-              <span class="w-3.5 h-3.5 rounded-full bg-[#A6DFEF] ring-4 ring-[#A6DFEF]/30"></span>
+            <button id="shutterBtn" onclick="handleShutterClick()" class="flex-1 sm:flex-none min-w-[180px] min-h-[44px] px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-[#065093] hover:bg-[#043D73] active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 whitespace-nowrap">
+              <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[#A6DFEF] ring-4 ring-[#A6DFEF]/30 shrink-0"></span>
               <span id="shutterBtnLabel">Mulai Foto Sesi (4 Pose)</span>
             </button>
           </div>
@@ -382,44 +395,44 @@
       </div>
 
       <!-- Studio Settings: Layout & Real-Time Filters (2 Side-by-Side Ice Sky Blue Cards) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         
         <!-- Layout Selector -->
-        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
-          <div class="flex items-center justify-between mb-3">
+        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-[#163059] shadow-xl min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
               <i class="ph-bold ph-layout text-[#065093] text-sm"></i> Tata Letak Strip
             </h3>
-            <span id="layoutCountTag" class="text-[11px] font-mono font-bold text-[#065093]">4 Foto</span>
+            <span id="layoutCountTag" class="text-[11px] font-mono font-bold text-[#065093] whitespace-nowrap">4 Foto</span>
           </div>
-          <div class="grid grid-cols-2 gap-2.5" id="layoutGrid">
-            <button onclick="setLayout('1x4')" data-layout="1x4" class="layout-btn p-3 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition flex items-center gap-3 shadow-sm">
+          <div class="grid grid-cols-2 gap-2 sm:gap-2.5" id="layoutGrid">
+            <button onclick="setLayout('1x4')" data-layout="1x4" class="layout-btn min-h-[54px] p-2.5 sm:p-3 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition flex items-center gap-2 sm:gap-3 shadow-sm min-w-0">
               <div class="w-5 h-9 rounded border border-[#A6DFEF] flex flex-col gap-0.5 p-0.5 shrink-0">
                 <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
                 <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
                 <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
                 <div class="flex-1 bg-[#A6DFEF] rounded-[1px]"></div>
               </div>
-              <div>
-                <div class="text-xs font-bold text-white">Strip 1×4</div>
-                <div class="text-[10px] text-[#CBEFF8]">Klasik 4 Pose</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white leading-tight truncate">Strip 1×4</div>
+                <div class="text-[10px] text-[#CBEFF8] truncate">Klasik 4 Pose</div>
               </div>
             </button>
 
-            <button onclick="setLayout('2x2')" data-layout="2x2" class="layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3">
+            <button onclick="setLayout('2x2')" data-layout="2x2" class="layout-btn min-h-[54px] p-2.5 sm:p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-2 sm:gap-3 min-w-0">
               <div class="w-7 h-9 rounded border border-[#163059] grid grid-cols-2 gap-0.5 p-0.5 shrink-0">
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
               </div>
-              <div>
-                <div class="text-xs font-bold text-[#163059]">Grid 2×2</div>
-                <div class="text-[10px] text-[#163059]/75">Wide 4 Pose</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#163059] leading-tight truncate">Grid 2×2</div>
+                <div class="text-[10px] text-[#163059]/75 truncate">Wide 4 Pose</div>
               </div>
             </button>
 
-            <button onclick="setLayout('2x3')" data-layout="2x3" class="layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3">
+            <button onclick="setLayout('2x3')" data-layout="2x3" class="layout-btn min-h-[54px] p-2.5 sm:p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-2 sm:gap-3 min-w-0">
               <div class="w-7 h-9 rounded border border-[#163059] grid grid-cols-2 gap-0.5 p-0.5 shrink-0">
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
@@ -428,56 +441,56 @@
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
                 <div class="bg-[#163059]/70 rounded-[1px]"></div>
               </div>
-              <div>
-                <div class="text-xs font-bold text-[#163059]">Grid 2×3</div>
-                <div class="text-[10px] text-[#163059]/75">Maksimal 6 Pose</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#163059] leading-tight truncate">Grid 2×3</div>
+                <div class="text-[10px] text-[#163059]/75 truncate">Maksimal 6 Pose</div>
               </div>
             </button>
 
-            <button onclick="setLayout('1x1')" data-layout="1x1" class="layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3">
+            <button onclick="setLayout('1x1')" data-layout="1x1" class="layout-btn min-h-[54px] p-2.5 sm:p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-2 sm:gap-3 min-w-0">
               <div class="w-7 h-9 rounded border border-[#163059] p-0.5 flex shrink-0">
                 <div class="flex-1 bg-[#163059]/70 rounded-[1px]"></div>
               </div>
-              <div>
-                <div class="text-xs font-bold text-[#163059]">Single 1×1</div>
-                <div class="text-[10px] text-[#163059]/75">Portrait Besar</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#163059] leading-tight truncate">Single 1×1</div>
+                <div class="text-[10px] text-[#163059]/75 truncate">Portrait Besar</div>
               </div>
             </button>
           </div>
         </div>
 
         <!-- Real-Time Filters -->
-        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
-          <div class="flex items-center justify-between mb-3">
+        <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-[#163059] shadow-xl min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
               <i class="ph-bold ph-magic-wand text-[#065093] text-sm"></i> Filter Studio
             </h3>
-            <span id="activeFilterLabel" class="text-[11px] font-mono font-bold text-[#065093]">Direct Flash</span>
+            <span id="activeFilterLabel" class="text-[11px] font-mono font-bold text-[#065093] whitespace-nowrap">Direct Flash</span>
           </div>
           <div class="grid grid-cols-2 gap-2" id="filterGrid">
-            <button onclick="setFilter('direct-flash')" data-filter="direct-flash" class="filter-btn px-3 py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm">
-              <div class="text-xs font-bold text-white">Direct Flash</div>
-              <div class="text-[10px] text-[#CBEFF8]">Kontras Studio Korea</div>
+            <button onclick="setFilter('direct-flash')" data-filter="direct-flash" class="filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm min-w-0">
+              <div class="text-xs font-bold text-white leading-tight truncate">Direct Flash</div>
+              <div class="text-[10px] text-[#CBEFF8] truncate">Kontras Studio Korea</div>
             </button>
-            <button onclick="setFilter('cool-cobalt')" data-filter="cool-cobalt" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Cool Cobalt</div>
-              <div class="text-[10px] text-[#163059]/75">Biru Dingin Modern</div>
+            <button onclick="setFilter('cool-cobalt')" data-filter="cool-cobalt" class="filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition min-w-0">
+              <div class="text-xs font-bold text-[#163059] leading-tight truncate">Cool Cobalt</div>
+              <div class="text-[10px] text-[#163059]/75 truncate">Biru Dingin Modern</div>
             </button>
-            <button onclick="setFilter('normal')" data-filter="normal" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Normal</div>
-              <div class="text-[10px] text-[#163059]/75">Natural Tanpa Efek</div>
+            <button onclick="setFilter('normal')" data-filter="normal" class="filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition min-w-0">
+              <div class="text-xs font-bold text-[#163059] leading-tight truncate">Normal</div>
+              <div class="text-[10px] text-[#163059]/75 truncate">Natural Tanpa Efek</div>
             </button>
-            <button onclick="setFilter('soft-pastel')" data-filter="soft-pastel" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Soft Pastel</div>
-              <div class="text-[10px] text-[#163059]/75">Cerah &amp; Lembut</div>
+            <button onclick="setFilter('soft-pastel')" data-filter="soft-pastel" class="filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition min-w-0">
+              <div class="text-xs font-bold text-[#163059] leading-tight truncate">Soft Pastel</div>
+              <div class="text-[10px] text-[#163059]/75 truncate">Cerah &amp; Lembut</div>
             </button>
-            <button onclick="setFilter('bw-noir')" data-filter="bw-noir" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">B&amp;W Noir</div>
-              <div class="text-[10px] text-[#163059]/75">Monokrom Tajam</div>
+            <button onclick="setFilter('bw-noir')" data-filter="bw-noir" class="filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition min-w-0">
+              <div class="text-xs font-bold text-[#163059] leading-tight truncate">B&amp;W Noir</div>
+              <div class="text-[10px] text-[#163059]/75 truncate">Monokrom Tajam</div>
             </button>
-            <button onclick="setFilter('warm-vintage')" data-filter="warm-vintage" class="filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition">
-              <div class="text-xs font-bold text-[#163059]">Warm Vintage</div>
-              <div class="text-[10px] text-[#163059]/75">Nuansa Film Hangat</div>
+            <button onclick="setFilter('warm-vintage')" data-filter="warm-vintage" class="filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition min-w-0">
+              <div class="text-xs font-bold text-[#163059] leading-tight truncate">Warm Vintage</div>
+              <div class="text-[10px] text-[#163059]/75 truncate">Nuansa Film Hangat</div>
             </button>
           </div>
         </div>
@@ -485,14 +498,15 @@
       </div>
 
       <!-- Captured Slots Strip Manager (Bottom Wide Ice Sky Blue Card) -->
-      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 text-[#163059] shadow-xl">
-        <div class="flex items-center justify-between mb-3">
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-[#163059] shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
-            <i class="ph-bold ph-film-strip text-[#065093] text-sm"></i> Manajemen Slot Foto (Klik Slot untuk Foto Ulang)
+            <i class="ph-bold ph-film-strip text-[#065093] text-sm shrink-0"></i>
+            <span>Manajemen Slot Foto (Klik Slot untuk Foto Ulang)</span>
           </h3>
-          <span class="text-[11px] font-semibold text-[#065093]">Retake per pose</span>
+          <span class="text-[11px] font-semibold text-[#065093] whitespace-nowrap">Retake per pose</span>
         </div>
-        <div id="slotThumbnails" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
+        <div id="slotThumbnails" class="grid grid-cols-2 min-[380px]:grid-cols-4 sm:grid-cols-6 gap-2 sm:gap-2.5">
           <!-- Dynamically populated -->
         </div>
       </div>
@@ -500,47 +514,46 @@
     </section>
 
     <!-- RIGHT COLUMN: Frame Customization & Live High-Res Strip Preview (5 cols on lg) -->
-    <aside class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-22 min-w-0">
+    <aside class="lg:col-span-5 flex flex-col gap-4 sm:gap-5 lg:sticky lg:top-24 min-w-0">
       
       <!-- Frame Customization Card (Top Right Ice Sky Blue Card) -->
-      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-xl text-[#163059] min-w-0">
-        <div class="flex items-center justify-between mb-3.5">
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-xl text-[#163059] min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059] flex items-center gap-1.5">
             <i class="ph-bold ph-palette text-[#065093] text-sm"></i> Kustomisasi Frame &amp; Stiker
           </h3>
-          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#065093] text-white">JUUN BDAY</span>
         </div>
 
         <!-- Frame Template Selector (Default Solid + Upload Canva + Direct Studio Templates) -->
         <div class="mb-4">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <label class="block text-xs font-bold text-[#163059]">Template Frame Strip</label>
             <div class="flex items-center gap-2.5">
-              <button id="downloadUploadedTemplateBtn" onclick="downloadUploadedTemplate()" class="hidden text-[11px] font-bold text-[#065093] hover:underline flex items-center gap-1" title="Unduh file template yang terpasang">
+              <button id="downloadUploadedTemplateBtn" onclick="downloadUploadedTemplate()" class="hidden text-[11px] font-bold text-[#065093] hover:underline flex items-center gap-1 whitespace-nowrap" title="Unduh file template yang terpasang">
                 <i class="ph-bold ph-download-simple"></i> Unduh File
               </button>
-              <button id="clearCanvaFrameBtn" onclick="clearCustomFrame()" class="hidden text-[11px] font-bold text-red-700 hover:underline flex items-center gap-1">
+              <button id="clearCanvaFrameBtn" onclick="clearCustomFrame()" class="hidden text-[11px] font-bold text-red-700 hover:underline flex items-center gap-1 whitespace-nowrap">
                 <i class="ph-bold ph-x-circle"></i> Lepas Frame
               </button>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="setFrameTemplate('solid')" data-template="solid" class="template-btn p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5">
+          <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 sm:gap-2.5">
+            <button onclick="setFrameTemplate('solid')" data-template="solid" class="template-btn min-h-[54px] p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-[#A6DFEF]/20 flex items-center justify-center shrink-0 text-white">
                 <i class="ph-bold ph-frame-corners text-base"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white leading-tight">Frame Standar</div>
+                <div class="text-xs font-extrabold text-white leading-tight truncate">Frame Standar</div>
                 <div class="text-[10px] text-[#CBEFF8] truncate">Warna &amp; Stiker Bawaan</div>
               </div>
             </button>
 
-            <button onclick="triggerFrameUpload()" data-template="custom-png" class="template-btn p-2.5 rounded-2xl border border-dashed border-[#065093] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5">
+            <button onclick="triggerFrameUpload()" data-template="custom-png" class="template-btn min-h-[54px] p-2.5 rounded-2xl border border-dashed border-[#065093] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-[#065093]/15 flex items-center justify-center shrink-0 text-[#065093]">
                 <i class="ph-bold ph-upload-simple text-base"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-[#163059] leading-tight">Upload Canva</div>
+                <div class="text-xs font-extrabold text-[#163059] leading-tight truncate">Upload Canva</div>
                 <div id="customFrameStatus" class="text-[10px] text-[#065093] font-semibold truncate">File PNG Transparan</div>
               </div>
             </button>
@@ -548,12 +561,12 @@
 
           <!-- Direct-Use Studio Canva Templates (1-Click Apply Without Downloading) -->
           <div id="studioDirectTemplatesBox" class="hidden mt-2.5 p-2.5 rounded-2xl bg-[#CBEFF8] border border-[#6EC1DA] flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-[#163059] flex items-center gap-1">
-                <i class="ph-bold ph-sparkle text-[#065093] text-sm"></i>
-                <span>Template Studio (Klik Langsung Pakai)</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-[#163059] flex items-center gap-1 min-w-0">
+                <i class="ph-bold ph-sparkle text-[#065093] text-sm shrink-0"></i>
+                <span class="truncate">Template Studio (Klik Langsung Pakai)</span>
               </span>
-              <span class="text-[10px] font-mono font-bold text-[#065093]">1-Klik</span>
+              <span class="text-[10px] font-mono font-bold text-[#065093] shrink-0">1-Klik</span>
             </div>
             <div id="studioDirectTemplatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
@@ -568,15 +581,15 @@
         <!-- Frame Colors -->
         <div class="mb-4">
           <label class="block text-xs font-bold text-[#163059] mb-2">Warna Dasar Frame</label>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button onclick="setFrameColor('#065093')" data-color="#065093" title="Ocean Blue (Unggulan)" class="color-swatch w-8 h-8 rounded-full bg-[#065093] ring-2 ring-offset-2 ring-offset-[#A6DFEF] ring-[#163059] transition transform scale-105"></button>
-            <button onclick="setFrameColor('#163059')" data-color="#163059" title="Deep Navy" class="color-swatch w-8 h-8 rounded-full bg-[#163059] border border-[#0E2140] transition hover:scale-105"></button>
-            <button onclick="setFrameColor('#FFFFFF')" data-color="#FFFFFF" title="Putih Klasik" class="color-swatch w-8 h-8 rounded-full bg-white border border-slate-300 transition hover:scale-105"></button>
-            <button onclick="setFrameColor('#111318')" data-color="#111318" title="Hitam Studio" class="color-swatch w-8 h-8 rounded-full bg-[#111318] border border-slate-700 transition hover:scale-105"></button>
-            <button onclick="setFrameColor('#FADADD')" data-color="#FADADD" title="Soft Pink" class="color-swatch w-8 h-8 rounded-full bg-[#FADADD] border border-pink-300 transition hover:scale-105"></button>
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <button onclick="setFrameColor('#065093')" data-color="#065093" title="Ocean Blue (Unggulan)" class="color-swatch w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[#065093] ring-2 ring-offset-2 ring-offset-[#A6DFEF] ring-[#163059] transition transform scale-105"></button>
+            <button onclick="setFrameColor('#163059')" data-color="#163059" title="Deep Navy" class="color-swatch w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[#163059] border border-[#0E2140] transition hover:scale-105"></button>
+            <button onclick="setFrameColor('#FFFFFF')" data-color="#FFFFFF" title="Putih Klasik" class="color-swatch w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white border border-slate-300 transition hover:scale-105"></button>
+            <button onclick="setFrameColor('#111318')" data-color="#111318" title="Hitam Studio" class="color-swatch w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[#111318] border border-slate-700 transition hover:scale-105"></button>
+            <button onclick="setFrameColor('#FADADD')" data-color="#FADADD" title="Soft Pink" class="color-swatch w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[#FADADD] border border-pink-300 transition hover:scale-105"></button>
             
             <!-- Custom Color Picker -->
-            <label title="Pilih Warna Bebas" class="relative w-8 h-8 rounded-full overflow-hidden border-2 border-dashed border-[#065093] hover:border-[#163059] cursor-pointer flex items-center justify-center bg-[#CBEFF8]">
+            <label title="Pilih Warna Bebas" class="relative w-9 h-9 sm:w-8 sm:h-8 rounded-full overflow-hidden border-2 border-dashed border-[#065093] hover:border-[#163059] cursor-pointer flex items-center justify-center bg-[#CBEFF8]">
               <i class="ph-bold ph-eyedropper text-xs text-[#163059]"></i>
               <input type="color" id="customColorPicker" value="#065093" onchange="setFrameColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
             </label>
@@ -584,136 +597,114 @@
         </div>
 
         <!-- Custom Footer Text & Auto Date Toggle -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
-          <div class="sm:col-span-8">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
+          <div class="sm:col-span-8 min-w-0">
             <label for="footerTextInput" class="block text-xs font-bold text-[#163059] mb-1.5">
               Teks Judul / Studio <span class="text-[#065093] font-semibold">(Dapat diubah Opsional)</span>
             </label>
-            <input type="text" id="footerTextInput" maxlength="28" value="WAVE PHOTOBOOTH • JUUN BDAY" oninput="updateFooterText(this.value)" placeholder="Masukkan nama studio / acara..." class="w-full bg-[#CBEFF8] border border-[#6EC1DA] focus:border-[#065093] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#163059] placeholder-[#163059]/50 focus:outline-none" />
+            <input type="text" id="footerTextInput" maxlength="28" value="WAVE PHOTOBOOTH" oninput="updateFooterText(this.value)" placeholder="Masukkan nama studio / acara..." class="w-full min-h-[38px] bg-[#CBEFF8] border border-[#6EC1DA] focus:border-[#065093] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#163059] placeholder-[#163059]/50 focus:outline-none" />
           </div>
           <div class="sm:col-span-4 flex flex-col justify-end">
-            <button id="dateToggleBtn" onclick="toggleDate()" class="w-full py-2 px-3 rounded-xl bg-[#065093] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm">
+            <button id="dateToggleBtn" onclick="toggleDate()" class="w-full min-h-[38px] py-2 px-3 rounded-xl bg-[#065093] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm whitespace-nowrap">
               <i class="ph-bold ph-calendar-blank"></i>
               <span id="dateToggleText">Tanggal: ON</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Minimalist Sticker / Corner Accent Selector -->
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
-            <label class="block text-xs font-bold text-[#163059]">Dekorasi Stiker Minimalis</label>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#CBEFF8] text-[#065093] border border-[#6EC1DA]">Update Menyusul</span>
-          </div>
-          <div class="grid grid-cols-4 gap-2">
-            <button onclick="setSticker('none')" data-sticker="none" class="sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition">
-              Polos
-            </button>
-            <button onclick="setSticker('sparkle')" data-sticker="sparkle" class="sticker-btn py-2 px-2 rounded-xl border-2 border-[#065093] bg-[#065093] text-xs font-bold text-white transition shadow-sm">
-              ✦ Sparkle
-            </button>
-            <button onclick="setSticker('ribbon')" data-sticker="ribbon" class="sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition">
-              🎀 Pita
-            </button>
-            <button onclick="setSticker('film')" data-sticker="film" class="sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition">
-              🎞️ Film
             </button>
           </div>
         </div>
       </div>
 
       <!-- Final Photo Strip Preview & Download Card (Bottom Right Ice Sky Blue Card with Ocean Blue Inner Box) -->
-      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col items-center text-[#163059] min-w-0">
-        <div class="w-full flex items-center justify-between mb-3">
+      <div class="bg-[#A6DFEF] border border-[#6EC1DA] rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl flex flex-col items-center text-[#163059] min-w-0">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#065093]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#065093] shrink-0"></span>
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#163059]">Hasil Strip Real-Time</h3>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-[#065093] bg-[#CBEFF8] border border-[#6EC1DA] px-2 py-0.5 rounded-full">
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-[#065093] bg-[#CBEFF8] border border-[#6EC1DA] px-2 py-0.5 rounded-full whitespace-nowrap">
               <i class="ph-bold ph-hand-grabbing"></i> Klik &amp; Geser di Preview
             </span>
-            <span id="resolutionBadge" class="text-[10px] font-mono font-bold text-white bg-[#163059] px-2.5 py-0.5 rounded-full">HD PNG</span>
+            <span id="resolutionBadge" class="text-[10px] font-mono font-bold text-white bg-[#163059] px-2.5 py-0.5 rounded-full whitespace-nowrap">HD PNG</span>
           </div>
         </div>
 
         <!-- Canvas Preview Container (Ocean Blue #065093 matching reference) -->
-        <div class="w-full bg-[#065093] bg-studio-grid rounded-2xl p-3.5 sm:p-5 border-2 border-[#043D73] flex flex-col items-center justify-center overflow-hidden shadow-inner relative min-w-0">
+        <div class="w-full bg-[#065093] bg-studio-grid rounded-2xl p-2.5 sm:p-5 border-2 border-[#043D73] flex flex-col items-center justify-center overflow-hidden shadow-inner relative min-w-0">
           <div id="stripPreviewStage" class="w-full flex items-center justify-center min-w-0">
-            <canvas id="stripCanvas" class="max-w-full max-h-[440px] w-auto h-auto object-contain block rounded shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-shadow duration-300 touch-none cursor-grab active:cursor-grabbing select-none"></canvas>
+            <canvas id="stripCanvas" class="max-w-full w-auto h-auto object-contain block rounded shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-shadow duration-300 touch-none cursor-grab active:cursor-grabbing select-none"></canvas>
           </div>
-          <p class="mt-2.5 text-[10px] font-medium text-[#CBEFF8]/90 text-center">
+          <p class="mt-2.5 text-[10px] font-medium text-[#CBEFF8]/90 text-center leading-snug">
             Sentuh / klik foto pada strip untuk menggeser posisi, zoom, putar, atau tempel stiker bebas.
           </p>
         </div>
 
         <!-- Interactive Preview Editor Panel (Per-Pose Adjustment & Free Stickers) -->
-        <div class="mt-3.5 w-full bg-[#CBEFF8] border border-[#6EC1DA] rounded-2xl p-3 text-[#163059]">
+        <div class="mt-3.5 w-full bg-[#CBEFF8] border border-[#6EC1DA] rounded-2xl p-2.5 sm:p-3 text-[#163059]">
           <!-- Editor Mode Tabs -->
-          <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#6EC1DA]/70">
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="tabPreviewPhotoBtn" onclick="setPreviewEditorTab('photo')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#6EC1DA]/70">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="tabPreviewPhotoBtn" onclick="setPreviewEditorTab('photo')" class="min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm whitespace-nowrap">
                 <i class="ph-bold ph-sliders-horizontal"></i>
                 <span>Edit Foto Pose</span>
               </button>
-              <button type="button" id="tabPreviewStickerBtn" onclick="setPreviewEditorTab('sticker')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1">
+              <button type="button" id="tabPreviewStickerBtn" onclick="setPreviewEditorTab('sticker')" class="min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1 whitespace-nowrap">
                 <i class="ph-bold ph-sticker"></i>
                 <span>Stiker &amp; Teks Bebas</span>
               </button>
             </div>
-            <span id="previewEditingTargetBadge" class="text-[10px] font-mono font-bold text-[#065093]">Pose #1</span>
+            <span id="previewEditingTargetBadge" class="text-[10px] font-mono font-bold text-[#065093] whitespace-nowrap">Pose #1</span>
           </div>
 
           <!-- TAB 1: Per-Slot Photo Transform & Tone Controls -->
           <div id="previewPhotoEditorPane" class="flex flex-col gap-2.5">
             <!-- Quick Pose Slot Selector -->
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="text-[10px] font-bold text-[#163059]/80 shrink-0">Pilih Pose:</span>
               <div id="previewSlotSelectorRow" class="flex flex-wrap items-center gap-1 justify-end"></div>
             </div>
 
             <!-- Zoom Control -->
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold w-16 shrink-0 flex items-center gap-1">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span class="text-[11px] font-bold w-14 sm:w-16 shrink-0 flex items-center gap-1">
                 <i class="ph-bold ph-magnifying-glass-plus text-[#065093]"></i> Zoom
               </span>
-              <button type="button" onclick="stepSelectedPhotoZoom(-0.1)" class="w-6 h-6 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white font-extrabold text-xs flex items-center justify-center transition">-</button>
-              <input type="range" id="previewZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateSelectedPhotoEdit('zoom', parseFloat(this.value))" class="flex-1 accent-[#065093] h-1.5 bg-[#A6DFEF] rounded-lg cursor-pointer" />
-              <button type="button" onclick="stepSelectedPhotoZoom(0.1)" class="w-6 h-6 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white font-extrabold text-xs flex items-center justify-center transition">+</button>
-              <span id="previewZoomVal" class="text-[10px] font-mono font-bold w-10 text-right text-[#065093]">100%</span>
+              <button type="button" onclick="stepSelectedPhotoZoom(-0.1)" class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white font-extrabold text-xs flex items-center justify-center transition shrink-0">-</button>
+              <input type="range" id="previewZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateSelectedPhotoEdit('zoom', parseFloat(this.value))" class="flex-1 min-w-0 accent-[#065093] h-1.5 bg-[#A6DFEF] rounded-lg cursor-pointer" />
+              <button type="button" onclick="stepSelectedPhotoZoom(0.1)" class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white font-extrabold text-xs flex items-center justify-center transition shrink-0">+</button>
+              <span id="previewZoomVal" class="text-[10px] font-mono font-bold w-9 sm:w-10 text-right text-[#065093] shrink-0">100%</span>
             </div>
 
             <!-- Brightness & Contrast Sliders -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="flex items-center gap-1.5 bg-[#A6DFEF]/60 px-2 py-1.5 rounded-xl">
+              <div class="flex items-center gap-1.5 bg-[#A6DFEF]/60 px-2.5 py-2 rounded-xl min-w-0">
                 <i class="ph-bold ph-sun text-[#065093] text-xs shrink-0" title="Kecerahan"></i>
                 <span class="text-[10px] font-bold shrink-0">Cerah</span>
                 <input type="range" id="previewBrightnessRange" min="70" max="140" step="2" value="100" oninput="updateSelectedPhotoEdit('brightness', parseInt(this.value, 10))" class="flex-1 accent-[#065093] h-1.5 bg-white rounded-lg cursor-pointer min-w-0" />
-                <span id="previewBrightnessVal" class="text-[10px] font-mono font-bold w-8 text-right">100%</span>
+                <span id="previewBrightnessVal" class="text-[10px] font-mono font-bold w-8 text-right shrink-0">100%</span>
               </div>
-              <div class="flex items-center gap-1.5 bg-[#A6DFEF]/60 px-2 py-1.5 rounded-xl">
+              <div class="flex items-center gap-1.5 bg-[#A6DFEF]/60 px-2.5 py-2 rounded-xl min-w-0">
                 <i class="ph-bold ph-circle-half text-[#065093] text-xs shrink-0" title="Kontras"></i>
                 <span class="text-[10px] font-bold shrink-0">Kontras</span>
                 <input type="range" id="previewContrastRange" min="70" max="140" step="2" value="100" oninput="updateSelectedPhotoEdit('contrast', parseInt(this.value, 10))" class="flex-1 accent-[#065093] h-1.5 bg-white rounded-lg cursor-pointer min-w-0" />
-                <span id="previewContrastVal" class="text-[10px] font-mono font-bold w-8 text-right">100%</span>
+                <span id="previewContrastVal" class="text-[10px] font-mono font-bold w-8 text-right shrink-0">100%</span>
               </div>
             </div>
 
             <!-- Transform Action Buttons -->
-            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-              <button type="button" onclick="toggleSelectedPhotoFlip()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Cerminkan Foto Pose Ini">
+            <div class="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1.5 pt-0.5">
+              <button type="button" onclick="toggleSelectedPhotoFlip()" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap" title="Cerminkan Foto Pose Ini">
                 <i class="ph-bold ph-flip-horizontal"></i>
                 <span>Flip</span>
               </button>
-              <button type="button" onclick="rotateSelectedPhoto()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Putar 90 Derajat">
+              <button type="button" onclick="rotateSelectedPhoto()" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap" title="Putar 90 Derajat">
                 <i class="ph-bold ph-arrow-clockwise"></i>
                 <span>Putar</span>
               </button>
-              <button type="button" onclick="swapSelectedPhotoWithNext()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Tukar Urutan dengan Pose Berikutnya">
+              <button type="button" onclick="swapSelectedPhotoWithNext()" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap" title="Tukar Urutan dengan Pose Berikutnya">
                 <i class="ph-bold ph-arrows-left-right"></i>
                 <span>Tukar</span>
               </button>
-              <button type="button" onclick="resetSelectedPhotoEdit()" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-red-600 text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1" title="Kembalikan Posisi & Zoom Awal">
+              <button type="button" onclick="resetSelectedPhotoEdit()" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-red-600 text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap" title="Kembalikan Posisi & Zoom Awal">
                 <i class="ph-bold ph-arrow-counter-clockwise"></i>
                 <span>Reset</span>
               </button>
@@ -724,36 +715,36 @@
           <div id="previewStickerEditorPane" class="hidden flex-col gap-2.5">
             <!-- Emoji Sticker Palette -->
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="addCanvasSticker('💙', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Hati Biru">💙</button>
-              <button type="button" onclick="addCanvasSticker('🌊', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Ombak">🌊</button>
-              <button type="button" onclick="addCanvasSticker('🎂', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Kue Ulang Tahun">🎂</button>
-              <button type="button" onclick="addCanvasSticker('✨', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Sparkle">✨</button>
-              <button type="button" onclick="addCanvasSticker('🎀', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Pita">🎀</button>
-              <button type="button" onclick="addCanvasSticker('🦋', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Kupu-Kupu">🦋</button>
-              <button type="button" onclick="addCanvasSticker('⭐', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Bintang">⭐</button>
-              <button type="button" onclick="addCanvasSticker('🧸', 'emoji')" class="w-8 h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Beruang">🧸</button>
+              <button type="button" onclick="addCanvasSticker('💙', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Hati Biru">💙</button>
+              <button type="button" onclick="addCanvasSticker('🌊', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Ombak">🌊</button>
+              <button type="button" onclick="addCanvasSticker('🎂', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Kue Ulang Tahun">🎂</button>
+              <button type="button" onclick="addCanvasSticker('✨', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Sparkle">✨</button>
+              <button type="button" onclick="addCanvasSticker('🎀', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Pita">🎀</button>
+              <button type="button" onclick="addCanvasSticker('🦋', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Kupu-Kupu">🦋</button>
+              <button type="button" onclick="addCanvasSticker('⭐', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Bintang">⭐</button>
+              <button type="button" onclick="addCanvasSticker('🧸', 'emoji')" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-base flex items-center justify-center transition shadow-sm" title="Tambah Stiker Beruang">🧸</button>
             </div>
 
             <!-- Add Custom Floating Text -->
-            <div class="flex items-center gap-1.5">
-              <input type="text" id="customStickerTextInput" maxlength="22" placeholder="Ketik teks stiker (mis. HBD JUUN!)..." class="flex-1 bg-white/90 border border-[#6EC1DA] focus:border-[#065093] rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-[#163059] placeholder-[#163059]/50 focus:outline-none" />
-              <button type="button" onclick="addCustomTextSticker()" class="px-3 py-1.5 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-[11px] font-extrabold transition shrink-0">
+            <div class="flex flex-wrap min-[380px]:flex-nowrap items-stretch gap-1.5">
+              <input type="text" id="customStickerTextInput" maxlength="22" placeholder="Ketik teks stiker kustom..." class="flex-1 min-w-0 min-h-[38px] bg-white/90 border border-[#6EC1DA] focus:border-[#065093] rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-[#163059] placeholder-[#163059]/50 focus:outline-none" />
+              <button type="button" onclick="addCustomTextSticker()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#065093] hover:bg-[#043D73] text-white text-[11px] font-extrabold transition shrink-0 whitespace-nowrap">
                 + Teks
               </button>
             </div>
 
             <!-- Selected Sticker Transform Controls -->
-            <div id="selectedStickerControls" class="hidden pt-1.5 border-t border-[#6EC1DA]/70 grid grid-cols-4 gap-1.5">
-              <button type="button" onclick="updateSelectedSticker('scale', 0.15)" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+            <div id="selectedStickerControls" class="hidden pt-1.5 border-t border-[#6EC1DA]/70 grid grid-cols-2 min-[380px]:grid-cols-4 gap-1.5">
+              <button type="button" onclick="updateSelectedSticker('scale', 0.15)" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
                 <i class="ph-bold ph-plus"></i> Besar
               </button>
-              <button type="button" onclick="updateSelectedSticker('scale', -0.15)" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+              <button type="button" onclick="updateSelectedSticker('scale', -0.15)" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
                 <i class="ph-bold ph-minus"></i> Kecil
               </button>
-              <button type="button" onclick="updateSelectedSticker('rotation', 15)" class="py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+              <button type="button" onclick="updateSelectedSticker('rotation', 15)" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-[#A6DFEF] hover:bg-[#065093] text-[#163059] hover:text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
                 <i class="ph-bold ph-arrow-clockwise"></i> Putar
               </button>
-              <button type="button" onclick="deleteSelectedSticker()" class="py-1.5 px-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1">
+              <button type="button" onclick="deleteSelectedSticker()" class="min-h-[38px] py-1.5 px-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[10px] font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
                 <i class="ph-bold ph-trash"></i> Hapus
               </button>
             </div>
@@ -761,7 +752,7 @@
         </div>
 
         <!-- Download CTA -->
-        <button id="downloadBtn" onclick="downloadStrip()" class="mt-4 w-full py-3.5 px-5 rounded-2xl bg-[#163059] hover:bg-[#0E2140] active:scale-[0.99] text-white font-extrabold text-sm shadow-xl transition flex items-center justify-center gap-2">
+        <button id="downloadBtn" onclick="downloadStrip()" class="mt-4 w-full min-h-[48px] py-3.5 px-5 rounded-2xl bg-[#163059] hover:bg-[#0E2140] active:scale-[0.99] text-white font-extrabold text-sm shadow-xl transition flex items-center justify-center gap-2">
           <i class="ph-bold ph-download-simple text-lg text-[#A6DFEF]"></i>
           <span>Unduh Foto (PNG)</span>
         </button>
@@ -771,8 +762,8 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-[#065093]/50 py-4 px-6 text-center text-xs text-[#A6DFEF]">
-    WAVEPhotobooth — JUUN BDAY EDITION • by H2H WAVE ID x marmoyuu (100% Client-Side Privacy).
+  <footer class="border-t border-[#065093]/50 py-4 px-4 sm:px-6 text-center text-[11px] sm:text-xs text-[#A6DFEF] leading-relaxed">
+    WAVEPhotobooth • by H2H WAVE ID x marmoyuu (100% Client-Side Privacy).
   </footer>
 
   <!-- APPLICATION LOGIC -->
@@ -849,9 +840,9 @@
       customFrameDataUrl: null,
       customFrameName: '',
       frameColor: '#065093', // Default Signature Ocean Blue
-      footerText: 'WAVE PHOTOBOOTH • JUUN BDAY',
+      footerText: 'WAVE PHOTOBOOTH',
       showDate: true,
-      sticker: 'sparkle' // 'none' | 'sparkle' | 'ribbon' | 'film'
+      sticker: 'none' // 'none' | 'sparkle' | 'ribbon' | 'film'
     };
 
     let audioCtx = null;
@@ -960,8 +951,8 @@
         info:    'ph-info'
       };
 
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2 animate-pop ${palette[type] || palette.info}`;
-      toast.innerHTML = `<i class="ph-bold ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2 animate-pop break-words ${palette[type] || palette.info}`;
+      toast.innerHTML = `<i class="ph-bold ${icons[type] || icons.info} text-base shrink-0"></i><span class="min-w-0">${message}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -1093,12 +1084,12 @@
       const camBtnText = document.getElementById('camBtnText');
 
       if (isActive) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
         statusText.textContent = 'LIVE STUDIO';
         camBtnIcon.className = 'ph-bold ph-video-camera-slash text-sm text-red-300';
         camBtnText.textContent = 'Matikan Kamera';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
         statusText.textContent = 'KAMERA NONAKTIF';
         camBtnIcon.className = 'ph-bold ph-video-camera text-sm text-[#A6DFEF]';
         camBtnText.textContent = 'Aktifkan Kamera';
@@ -1126,9 +1117,9 @@
       document.querySelectorAll('.timer-btn').forEach(btn => {
         const val = parseInt(btn.dataset.timer, 10);
         if (val === seconds) {
-          btn.className = 'timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition bg-[#065093] text-white shadow';
+          btn.className = 'timer-btn flex-1 sm:flex-none min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition bg-[#065093] text-white shadow whitespace-nowrap';
         } else {
-          btn.className = 'timer-btn flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059]';
+          btn.className = 'timer-btn flex-1 sm:flex-none min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition text-[#163059]/75 hover:text-[#163059] whitespace-nowrap';
         }
       });
     }
@@ -1347,7 +1338,7 @@
         btn.type = 'button';
         btn.onclick = () => startRetakeSlot(i);
         btn.title = `Klik untuk foto ulang Slot #${i + 1}`;
-        btn.className = 'relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition group flex items-center justify-center ' +
+        btn.className = 'relative aspect-[4/3] min-h-[54px] rounded-xl overflow-hidden border-2 transition group flex items-center justify-center ' +
           (photoData ? 'border-[#065093] bg-[#163059] shadow-sm' : 'border-dashed border-[#065093]/60 bg-[#CBEFF8] hover:border-[#065093]');
 
         if (photoData) {
@@ -1358,6 +1349,9 @@
               <span class="text-[9px] font-bold mt-0.5">Ulangi #${i + 1}</span>
             </div>
             <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#163059]/85 text-[#A6DFEF] font-mono text-[9px] font-bold">#${i + 1}</span>
+            <span class="sm:hidden absolute bottom-1 right-1 w-5 h-5 rounded-full bg-[#163059]/85 text-[#A6DFEF] flex items-center justify-center" aria-hidden="true">
+              <i class="ph-bold ph-arrows-clockwise text-[10px]"></i>
+            </span>
           `;
         } else {
           btn.innerHTML = `
@@ -1479,13 +1473,13 @@
         const titleEl = btn.querySelector('div > div:first-child');
         const subEl = btn.querySelector('div > div:last-child');
         if (isSelected) {
-          btn.className = 'layout-btn p-3 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition flex items-center gap-3 shadow-sm';
-          if (titleEl) titleEl.className = 'text-xs font-bold text-white';
-          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8]';
+          btn.className = 'layout-btn min-h-[54px] p-2.5 sm:p-3 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition flex items-center gap-2 sm:gap-3 shadow-sm min-w-0';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-white leading-tight truncate';
+          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8] truncate';
         } else {
-          btn.className = 'layout-btn p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-3';
-          if (titleEl) titleEl.className = 'text-xs font-bold text-[#163059]';
-          if (subEl) subEl.className = 'text-[10px] text-[#163059]/75';
+          btn.className = 'layout-btn min-h-[54px] p-2.5 sm:p-3 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition flex items-center gap-2 sm:gap-3 min-w-0';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-[#163059] leading-tight truncate';
+          if (subEl) subEl.className = 'text-[10px] text-[#163059]/75 truncate';
         }
       });
 
@@ -1517,13 +1511,13 @@
         const titleEl = btn.querySelector('div:first-child');
         const subEl = btn.querySelector('div:last-child');
         if (isSelected) {
-          btn.className = 'filter-btn px-3 py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm';
-          if (titleEl) titleEl.className = 'text-xs font-bold text-white';
-          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8]';
+          btn.className = 'filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm min-w-0';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-white leading-tight truncate';
+          if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8] truncate';
         } else {
-          btn.className = 'filter-btn px-3 py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition';
-          if (titleEl) titleEl.className = 'text-xs font-bold text-[#163059]';
-          if (subEl) subEl.className = 'text-[10px] text-[#163059]/75';
+          btn.className = 'filter-btn min-h-[48px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] hover:border-[#065093] text-left transition min-w-0';
+          if (titleEl) titleEl.className = 'text-xs font-bold text-[#163059] leading-tight truncate';
+          if (subEl) subEl.className = 'text-[10px] text-[#163059]/75 truncate';
         }
       });
 
@@ -1559,10 +1553,10 @@
       const btn = document.getElementById('dateToggleBtn');
       const text = document.getElementById('dateToggleText');
       if (state.showDate) {
-        btn.className = 'w-full py-2 px-3 rounded-xl bg-[#065093] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm';
+        btn.className = 'w-full min-h-[38px] py-2 px-3 rounded-xl bg-[#065093] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm whitespace-nowrap';
         text.textContent = 'Tanggal: ON';
       } else {
-        btn.className = 'w-full py-2 px-3 rounded-xl bg-[#CBEFF8] border border-[#6EC1DA] text-[#163059] text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        btn.className = 'w-full min-h-[38px] py-2 px-3 rounded-xl bg-[#CBEFF8] border border-[#6EC1DA] text-[#163059] text-xs font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap';
         text.textContent = 'Tanggal: OFF';
       }
       renderStripCanvas(false);
@@ -1570,14 +1564,6 @@
 
     function setSticker(stickerKey) {
       state.sticker = stickerKey;
-      document.querySelectorAll('.sticker-btn').forEach(btn => {
-        const isSelected = btn.dataset.sticker === stickerKey;
-        if (isSelected) {
-          btn.className = 'sticker-btn py-2 px-2 rounded-xl border-2 border-[#065093] bg-[#065093] text-xs font-bold text-white transition shadow-sm';
-        } else {
-          btn.className = 'sticker-btn py-2 px-2 rounded-xl border border-[#6EC1DA] bg-[#CBEFF8] text-xs font-bold text-[#163059] hover:border-[#065093] transition';
-        }
-      });
       renderStripCanvas(false);
     }
 
@@ -1625,12 +1611,12 @@
         const titleEl = btn.querySelector('.min-w-0 > div:first-child');
         const subEl = btn.querySelector('.min-w-0 > div:last-child');
         if (isSelected) {
-          btn.className = 'template-btn p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5';
-          if (titleEl) titleEl.className = 'text-xs font-extrabold text-white leading-tight';
+          btn.className = 'template-btn min-h-[54px] p-2.5 rounded-2xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5 min-w-0';
+          if (titleEl) titleEl.className = 'text-xs font-extrabold text-white leading-tight truncate';
           if (subEl) subEl.className = 'text-[10px] text-[#CBEFF8] truncate';
         } else {
-          btn.className = 'template-btn p-2.5 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
-          if (titleEl) titleEl.className = 'text-xs font-extrabold text-[#163059] leading-tight';
+          btn.className = 'template-btn min-h-[54px] p-2.5 rounded-2xl border border-[#6EC1DA] bg-[#CBEFF8] hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5 min-w-0';
+          if (titleEl) titleEl.className = 'text-xs font-extrabold text-[#163059] leading-tight truncate';
           if (subEl) subEl.className = 'text-[10px] text-[#065093] font-semibold truncate';
         }
       });
@@ -1693,14 +1679,14 @@
         const titleEl = card.querySelector('.tpl-card-title');
         const statusEl = card.querySelector('.tpl-card-status');
         if (isSelected) {
-          card.className = 'studio-direct-card p-2 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5';
+          card.className = 'studio-direct-card min-h-[54px] p-2 rounded-xl border-2 border-[#065093] bg-[#065093] text-left transition shadow-sm flex items-center gap-2.5 min-w-0';
           if (titleEl) titleEl.className = 'tpl-card-title text-[11px] font-extrabold text-white leading-tight truncate';
           if (statusEl) {
             statusEl.className = 'tpl-card-status text-[10px] font-bold text-[#A6DFEF] truncate';
             statusEl.textContent = '✓ Sedang Dipakai';
           }
         } else {
-          card.className = 'studio-direct-card p-2 rounded-xl border border-[#6EC1DA] bg-[#A6DFEF]/75 hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
+          card.className = 'studio-direct-card min-h-[54px] p-2 rounded-xl border border-[#6EC1DA] bg-[#A6DFEF]/75 hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5 min-w-0';
           if (titleEl) titleEl.className = 'tpl-card-title text-[11px] font-extrabold text-[#163059] leading-tight truncate';
           if (statusEl) {
             statusEl.className = 'tpl-card-status text-[10px] font-semibold text-[#065093] truncate';
@@ -1856,7 +1842,7 @@
           card.type = 'button';
           card.dataset.tplFile = tpl.file;
           card.dataset.defaultSub = `${layoutInfo} • Klik pakai`;
-          card.className = 'studio-direct-card p-2 rounded-xl border border-[#6EC1DA] bg-[#A6DFEF]/75 hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5';
+          card.className = 'studio-direct-card min-h-[54px] p-2 rounded-xl border border-[#6EC1DA] bg-[#A6DFEF]/75 hover:bg-[#8FD3E8] text-left transition flex items-center gap-2.5 min-w-0';
           card.onclick = () => applyProvidedTemplate(tpl);
 
           card.innerHTML = `
@@ -1881,8 +1867,8 @@
         PROVIDED_TEMPLATES.forEach((tpl) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'px-2.5 py-1 rounded-lg bg-[#065093] hover:bg-[#043D73] text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm';
-          btn.innerHTML = `<i class="ph-bold ph-download-simple"></i><span>${tpl.title}</span>`;
+          btn.className = 'min-h-[34px] px-2.5 py-1 rounded-lg bg-[#065093] hover:bg-[#043D73] text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm';
+          btn.innerHTML = `<i class="ph-bold ph-download-simple shrink-0"></i><span>${tpl.title}</span>`;
           btn.onclick = () => downloadProvidedTemplateFile(tpl);
           list.appendChild(btn);
         });
@@ -1930,7 +1916,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('WAVE PHOTOBOOTH • JUUN BDAY', width / 2, lastSlotBottom + 54);
+      ctx.fillText('WAVE PHOTOBOOTH', width / 2, lastSlotBottom + 54);
 
       ctx.fillStyle = '#A6DFEF';
       ctx.font = '700 18px "JetBrains Mono", monospace';
@@ -2199,8 +2185,8 @@
       if (!tabPhotoBtn || !tabStickerBtn || !photoPane || !stickerPane) return;
 
       if (state.previewEditorTab === 'sticker') {
-        tabStickerBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm';
-        tabPhotoBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1';
+        tabStickerBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm whitespace-nowrap';
+        tabPhotoBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1 whitespace-nowrap';
         photoPane.classList.add('hidden');
         stickerPane.classList.remove('hidden');
         stickerPane.classList.add('flex');
@@ -2215,8 +2201,8 @@
           }
         }
       } else {
-        tabPhotoBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm';
-        tabStickerBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1';
+        tabPhotoBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#065093] text-white transition flex items-center gap-1 shadow-sm whitespace-nowrap';
+        tabStickerBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#A6DFEF] text-[#163059] hover:bg-[#8FD3E8] transition flex items-center gap-1 whitespace-nowrap';
         stickerPane.classList.add('hidden');
         stickerPane.classList.remove('flex');
         photoPane.classList.remove('hidden');
@@ -2231,8 +2217,8 @@
             pill.textContent = `#${i + 1}`;
             pill.onclick = () => selectPreviewSlot(i);
             pill.className = i === state.selectedSlot
-              ? 'px-2 py-0.5 rounded-lg bg-[#065093] text-white font-mono text-[10px] font-extrabold shadow-sm'
-              : 'px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#8FD3E8] text-[#163059] font-mono text-[10px] font-bold';
+              ? 'min-w-[30px] min-h-[28px] px-2 py-0.5 rounded-lg bg-[#065093] text-white font-mono text-[10px] font-extrabold shadow-sm flex items-center justify-center'
+              : 'min-w-[30px] min-h-[28px] px-2 py-0.5 rounded-lg bg-[#A6DFEF] hover:bg-[#8FD3E8] text-[#163059] font-mono text-[10px] font-bold flex items-center justify-center';
             slotRow.appendChild(pill);
           }
         }
@@ -2740,7 +2726,13 @@
       const availableWidth = stage.clientWidth;
       if (availableWidth <= 0) return;
 
-      const maxPreviewHeight = window.innerWidth < 640 ? 380 : 440;
+      const isLandscapeShort = window.innerHeight < 520;
+      const maxPreviewHeight = isLandscapeShort
+        ? Math.max(220, Math.floor(window.innerHeight * 0.62))
+        : (window.innerWidth < 640
+          ? Math.min(400, Math.floor(window.innerHeight * 0.52))
+          : (window.innerWidth < 1024 ? 460 : Math.min(500, Math.floor(window.innerHeight * 0.58))));
+
       const scale = Math.min(availableWidth / canvas.width, maxPreviewHeight / canvas.height, 1);
 
       const displayW = Math.floor(canvas.width * scale);
@@ -2783,6 +2775,7 @@
         ro.observe(stage);
       }
       window.addEventListener('resize', fitStripPreviewCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(fitStripPreviewCanvas, 150));
     });
   </script>
 </body>
